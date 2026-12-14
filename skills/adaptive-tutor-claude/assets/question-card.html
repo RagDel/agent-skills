@@ -1,0 +1,42 @@
+<style>
+.tq-o{display:grid;gap:8px;margin:0 0 12px}
+.tq-o button{display:block;width:100%;height:auto;min-height:42px;padding:10px 14px;text-align:left;white-space:normal;line-height:1.45}
+.tq-o button.ok{border-color:var(--border-success);background:var(--bg-success);color:var(--text-success)}
+.tq-o button.no{border-color:var(--border-danger);color:var(--text-danger)}
+.tq-o button.pick{border-color:var(--border-accent);background:var(--bg-accent);color:var(--text-accent)}
+.tq-o button:disabled{opacity:1;cursor:default}
+.tq-say p{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--text-secondary)}
+.tq [hidden]{display:none!important}
+</style>
+<h2 class="sr-only">Multiple-choice question with hints</h2>
+<div class="tq" data-mode="check" style="padding:.5rem 0">
+<p class="tq-step" style="margin:0 0 4px;font-size:13px;color:var(--text-secondary)">Step 2 of 7 · Why recursion needs a stop</p>
+<p class="tq-q" style="margin:0 0 12px;font-size:16px;font-weight:500;line-height:1.5">Your function calls itself but has no base case. What happens when the game runs it?</p>
+<div class="tq-o">
+<button data-fb="Nothing in the code ever reaches a return. What happens to the calls instead?">It returns 0 after a while</button>
+<button data-ok>It keeps calling itself until the game crashes</button>
+<button data-fb="Each call starts another call before it can finish. Does the first one ever finish?">It runs once, then stops</button>
+</div>
+<div class="tq-hints" hidden><p>Picture a save file that loads itself every time it loads.</p><p>Each call waits for the next one to finish. Does any of them finish?</p></div>
+<p class="tq-why" hidden>No base case → each call starts another → memory runs out ⇒ stack overflow.</p>
+<div class="tq-say" aria-live="polite"></div>
+<div class="tq-bar" style="display:flex;flex-wrap:wrap;gap:8px"><button class="tq-hint" type="button">Hint</button><button class="tq-next" type="button" hidden>Next step ↗</button></div>
+<p style="margin:8px 0 0;font-size:12px;color:var(--text-muted)">Or answer in your own words in the chat.</p>
+</div>
+<script>
+(()=>{const r=document.querySelector('.tq'),send=r.dataset.mode==='send',q=s=>r.querySelector(s);
+const step=q('.tq-step')?q('.tq-step').textContent.trim():'This question',say=q('.tq-say'),hb=q('.tq-hint'),nb=q('.tq-next');
+const hints=[...r.querySelectorAll('.tq-hints p')].map(p=>p.textContent.trim()),opts=[...r.querySelectorAll('.tq-o button')];
+let miss=[],used=0,done=false;const L=i=>String.fromCharCode(65+i);
+const line=t=>{const p=document.createElement('p');p.textContent=t;say.append(p)};
+const tell=t=>{try{sendPrompt(t);return true}catch(e){line('Could not reach the chat. Please type your answer there.');return false}};
+const hint=()=>{if(used>=hints.length)return false;line('Hint: '+hints[used++]);if(used===hints.length&&hb)hb.textContent='Explain it ↗';return true};
+opts.forEach((b,i)=>{b.type='button';b.textContent=L(i)+'. '+b.textContent.trim();b.addEventListener('click',()=>{
+if(done)return;
+if(send){done=true;b.classList.add('pick');opts.forEach(o=>o.disabled=true);if(tell(step+' · My answer: '+b.textContent))line('Answer passed to the chat.');return}
+if(b.hasAttribute('data-ok')){done=true;b.classList.add('ok');opts.forEach(o=>o.disabled=true);say.textContent='';const w=q('.tq-why');line('✓ '+(w?w.textContent.trim():'Right.'));if(hb)hb.hidden=true;if(nb)nb.hidden=false;return}
+miss.push(L(i));b.classList.add('no');b.disabled=true;line('✗ '+(b.dataset.fb||'Not quite. Try another one.'));if(miss.length>=2)hint()})});
+if(hb)hb.addEventListener('click',()=>{if(!hint())tell("I'm stuck on "+step+(miss.length?' (tried '+miss.join(', ')+')':'')+'. Explain it another way.')});
+if(nb)nb.addEventListener('click',()=>{nb.disabled=true;tell('✓ '+step+': right on try '+(miss.length+1)+(miss.length?' (first picked '+miss.join(', ')+')':'')+', '+used+' hint'+(used===1?'':'s')+'. Next.')});
+})();
+</script>

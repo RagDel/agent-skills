@@ -1,0 +1,211 @@
+<div id="adaptive-tutor-picker">
+  <section data-step="modes" aria-label="Choose a tutoring mode">
+    <p><strong>How would you like to learn?</strong></p>
+    <div class="viz-grid" data-modes></div>
+    <button class="btn btn-ghost" type="button" data-decide>You decide — start with Learn</button>
+  </section>
+  <section data-step="setup" aria-label="Tailor your tutoring session" hidden>
+    <div class="viz-row">
+      <button class="btn btn-ghost" type="button" data-back>Change mode</button>
+      <strong data-mode-title></strong>
+    </div>
+    <p class="text-muted" data-mode-description></p>
+    <form data-setup>
+      <label class="form-label" for="at-topic">Topic or task</label>
+      <input class="form-control" id="at-topic" name="topic" required placeholder="What do you want to learn?">
+      <div class="viz-controls">
+        <label class="form-label" for="at-time">Time available now
+          <select class="form-select" id="at-time" name="time">
+            <option value="10">About 10 minutes</option>
+            <option value="25" selected>About 25 minutes</option>
+            <option value="50">About 50 minutes</option>
+            <option value="flexible">Flexible</option>
+            <option value="custom">Another duration</option>
+          </select>
+        </label>
+        <label class="form-label" for="at-custom-time" data-custom-time hidden>Approximate duration
+          <input class="form-control" id="at-custom-time" name="customTime" placeholder="For example, 15 minutes or 5–10 minutes">
+        </label>
+        <label class="form-label" for="at-depth">Desired depth
+          <select class="form-select" id="at-depth" name="depth">
+            <option value="Quick orientation">Quick orientation — intuition</option>
+            <option value="Working understanding" selected>Working understanding — apply it</option>
+            <option value="Deep understanding">Deep understanding — reasoning and transfer</option>
+          </select>
+        </label>
+      </div>
+      <div data-total-budget hidden>
+        <label class="form-label" for="at-total">Total study budget or deadline (optional)</label>
+        <input class="form-control" id="at-total" name="total" placeholder="For example, 20 hours over the next month">
+      </div>
+      <details>
+        <summary>Tailor the approach (optional)</summary>
+        <label class="form-label" for="at-goal" data-goal-label>What do you want to be able to do? (optional)</label>
+        <input class="form-control" id="at-goal" name="goal" placeholder="A concrete outcome, or let the tutor help define it">
+        <label class="form-label" for="at-style" data-style-label>How should we begin?</label>
+        <select class="form-select" id="at-style" name="style"></select>
+        <label class="form-label" for="at-participation">Interaction</label>
+        <select class="form-select" id="at-participation" name="participation">
+          <option value="Frequent choices and short answers">Frequent choices and short answers</option>
+          <option value="Mostly free response and hands-on tasks">Mostly free response and hands-on tasks</option>
+          <option value="Fewer interruptions, longer explanations">Fewer interruptions, longer explanations</option>
+        </select>
+        <label class="form-label" for="at-play">Challenge style</label>
+        <select class="form-select" id="at-play" name="play">
+          <option value="Light challenges and visible progress">Light challenges and visible progress</option>
+          <option value="More playful missions and rounds">More playful missions and rounds</option>
+          <option value="Plain tutoring, no game framing">Plain tutoring, no game framing</option>
+        </select>
+        <label class="form-label" for="at-context">What do you already know? Any exercise or explanation to use?</label>
+        <textarea class="form-control" id="at-context" name="context" rows="3"></textarea>
+      </details>
+      <div class="viz-row">
+        <button class="btn btn-primary" type="button" data-start>Start tutoring</button>
+        <span class="text-small text-muted">You can change these choices later.</span>
+      </div>
+    </form>
+    <p data-status aria-live="polite"></p>
+    <div data-fallback hidden>
+      <label class="form-label" for="at-message">Paste this session request into chat</label>
+      <textarea class="form-control" id="at-message" readonly rows="8"></textarea>
+    </div>
+  </section>
+</div>
+<style>
+#adaptive-tutor-picker [hidden] { display: none !important; }
+#adaptive-tutor-picker form { display: grid; gap: 10px; }
+#adaptive-tutor-picker [data-modes] > div { min-width: 0; }
+#adaptive-tutor-picker [data-mode-description] { margin-block: 10px; }
+#adaptive-tutor-picker [data-modes] p { margin-block: 6px 14px; }
+#adaptive-tutor-picker details { margin-block: 6px; }
+#adaptive-tutor-picker details[open] { display: grid; gap: 10px; }
+</style>
+<script type="application/json" id="adaptive-tutor-config">__ADAPTIVE_TUTOR_CONFIG__</script>
+<script>
+(() => {
+  const root = document.getElementById('adaptive-tutor-picker');
+  const q = selector => root.querySelector(selector);
+  const config = JSON.parse(document.getElementById('adaptive-tutor-config').textContent);
+  const modes = [
+    {name:'Learn', desc:'Build understanding with guidance.', question:'How should we begin?', styles:['Guided chunks with short checks','A concrete example first','A direct explanation first']},
+    {name:'Socratic', desc:'Derive ideas through questions.', question:'How much guidance would help?', styles:['Questions with hints when stuck','Mostly questions','A brief foundation, then questions']},
+    {name:'Practice', desc:'Solve problems with progressive hints.', question:'Which problems should we use?', styles:['Generate problems for my level','Use an exercise I provide','Mix targeted drills and unfamiliar cases']},
+    {name:'Teach-back', desc:'Explain it and uncover gaps.', question:'What should the feedback emphasize?', styles:['Mechanism and misconceptions','Plain-language clarity','Reasoning and assumptions']},
+    {name:'Mastery Check', desc:'Test yourself on unfamiliar cases.', question:'What should the assessment emphasize?', styles:['Broad diagnosis','Independent problem solving','Transfer to unfamiliar cases']},
+    {name:'Rapid Plan', desc:'Build a focused learning path.', question:'What kind of path would help?', styles:['A time-bounded curriculum','A competency learning ladder','A focused plan for a concrete task']},
+    {name:'Review', desc:'Retrieve, reconnect, and summarize.', question:'How would you like to review?', styles:['Closed-book retrieval first','One-page sheet, then retrieval','Mixed questions and error repair']}
+  ];
+  const form = q('[data-setup]');
+  const field = name => form.elements.namedItem(name);
+  let selected = null;
+  const savedStyles = new Map();
+  let busy = false;
+
+  function selectMode(mode, moveFocus = true) {
+    if (selected) savedStyles.set(selected.name, field('style').value);
+    selected = mode;
+    q('[data-mode-title]').textContent = mode.name;
+    q('[data-mode-description]').textContent = mode.desc;
+    q('[data-style-label]').textContent = mode.question;
+    field('style').replaceChildren(...mode.styles.map(value => {
+      const option = document.createElement('option');
+      option.value = value; option.textContent = value;
+      return option;
+    }));
+    field('style').value = savedStyles.get(mode.name) || mode.styles[0];
+    q('[data-total-budget]').hidden = mode.name !== 'Rapid Plan';
+    q('[data-goal-label]').textContent = mode.name === 'Teach-back'
+      ? 'Who would you like to explain this to? (optional)'
+      : mode.name === 'Mastery Check' ? 'What capability should the test establish? (optional)'
+      : 'What do you want to be able to do? (optional)';
+    q('[data-step="modes"]').hidden = true;
+    q('[data-step="setup"]').hidden = false;
+    q('[data-fallback]').hidden = true;
+    q('[data-status]').textContent = '';
+    if (moveFocus) field('topic').focus();
+  }
+
+  for (const mode of modes) {
+    const cell = document.createElement('div');
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'btn'; button.textContent = mode.name;
+    button.addEventListener('click', () => selectMode(mode));
+    const description = document.createElement('p');
+    description.className = 'text-small text-muted'; description.textContent = mode.desc;
+    cell.append(button, description); q('[data-modes]').append(cell);
+  }
+  q('[data-decide]').addEventListener('click', () => selectMode(modes[0]));
+  q('[data-back]').addEventListener('click', () => {
+    q('[data-step="modes"]').hidden = false;
+    q('[data-step="setup"]').hidden = true;
+    const button = Array.from(q('[data-modes]').querySelectorAll('button')).find(b => b.textContent === selected?.name);
+    button?.focus();
+  });
+  function updateTime() {
+    const custom = field('time').value === 'custom';
+    q('[data-custom-time]').hidden = !custom;
+    field('customTime').required = custom;
+    field('customTime').disabled = !custom;
+  }
+  field('time').addEventListener('change', updateTime);
+  field('topic').value = config.topic || '';
+  field('goal').value = config.goal || '';
+  field('context').value = config.context || '';
+  field('total').value = config.total || '';
+  for (const name of ['participation', 'play']) {
+    if (config[name] && Array.from(field(name).options).some(o => o.value === config[name])) field(name).value = config[name];
+  }
+  if (config.minutes) {
+    const value = String(config.minutes);
+    if (['10','25','50','flexible'].includes(value)) field('time').value = value;
+    else { field('time').value = 'custom'; field('customTime').value = value; }
+  }
+  if (config.depth && Array.from(field('depth').options).some(o => o.value === config.depth)) field('depth').value = config.depth;
+  updateTime();
+  if (config.mode) {
+    const mode = modes.find(m => m.name.toLowerCase() === config.mode.toLowerCase());
+    if (mode) selectMode(mode, false);
+  }
+
+  async function startSession(event) {
+    event.preventDefault();
+    if (busy || !selected || !form.reportValidity()) return;
+    if (!field('topic').value.trim()) { field('topic').focus(); return; }
+    const minutes = (field('time').value === 'custom' ? field('customTime').value : field('time').value).trim();
+    if (!minutes) { field('customTime').focus(); return; }
+    const request = {
+      mode: selected.name, topic: field('topic').value.trim(),
+      sessionTime: minutes === 'flexible' ? 'Flexible' : /^\d+(\.\d+)?$/.test(minutes) ? `About ${minutes} minutes` : minutes,
+      depth: field('depth').value, interaction: field('style').value,
+      participation: field('participation').value, challengeStyle: field('play').value
+    };
+    if (field('goal').value.trim()) request.goal = field('goal').value.trim();
+    if (field('context').value.trim()) request.priorKnowledgeOrContext = field('context').value.trim();
+    if (selected.name === 'Rapid Plan' && field('total').value.trim()) request.totalStudyBudget = field('total').value.trim();
+    const prompt = 'Use $adaptive-tutor. I have completed the session chooser.\n'
+      + JSON.stringify(request, null, 2)
+      + '\nBegin tutoring with these choices; do not show the mode menu or repeat answered setup questions. Keep the scope realistic for this session. If needed, use one small diagnostic before proceeding.';
+    q('#at-message').value = prompt;
+    q('[data-fallback]').hidden = true;
+    const send = window.openai?.sendFollowUpMessage;
+    if (typeof send !== 'function') {
+      q('[data-fallback]').hidden = false;
+      q('[data-status]').textContent = 'Sending to chat is unavailable here. Your session request is ready to paste below.';
+      return;
+    }
+    busy = true; q('[data-start]').disabled = true;
+    try {
+      await window.openai.sendFollowUpMessage({prompt, title:'Start this tutoring session'});
+      q('[data-status]').textContent = 'Check chat for the next step. If you canceled, you can press Start tutoring again.';
+    } catch (error) {
+      q('[data-fallback]').hidden = false;
+      q('[data-status]').textContent = 'The request could not be sent. You can paste it into chat below.';
+    } finally { busy = false; q('[data-start]').disabled = false; }
+  }
+  q('[data-start]').addEventListener('click', startSession);
+  form.addEventListener('submit', startSession);
+  form.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.tagName === 'INPUT' && !event.isComposing) startSession(event);
+  });
+})();
+</script>

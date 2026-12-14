@@ -1,0 +1,31 @@
+<style>
+.ex-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 8px}
+</style>
+<h2 class="sr-only">Interactive graph of the chance of at least one item drop as the number of tries grows</h2>
+<div class="ex">
+<div class="ex-row"><label for="ex-k" style="font-size:14px;color:var(--text-secondary)">Drop chance per try</label><input type="range" id="ex-k" min="1" max="25" step="1" value="5" style="flex:1;min-width:140px"><span id="ex-kv" style="font-size:14px;font-weight:500;min-width:40px">5%</span></div>
+<svg width="100%" viewBox="0 0 680 280" role="img"><title>Chance of at least one drop</title><desc>A curve that rises toward 100 percent as the number of tries grows; a dot marks where it passes 50 percent.</desc>
+<line x1="60" y1="230" x2="640" y2="230" stroke="var(--border-strong)" stroke-width="1"/>
+<line x1="60" y1="30" x2="60" y2="230" stroke="var(--border-strong)" stroke-width="1"/>
+<line x1="60" y1="130" x2="640" y2="130" stroke="var(--border-strong)" stroke-width="0.5" stroke-dasharray="4 4"/>
+<text x="52" y="30" text-anchor="end" dominant-baseline="central" style="font-size:12px;fill:var(--text-muted)">100%</text>
+<text x="52" y="130" text-anchor="end" dominant-baseline="central" style="font-size:12px;fill:var(--text-muted)">50%</text>
+<text x="52" y="230" text-anchor="end" dominant-baseline="central" style="font-size:12px;fill:var(--text-muted)">0%</text>
+<text x="60" y="252" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:var(--text-muted)">0</text>
+<text x="620" y="252" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:var(--text-muted)">60 tries</text>
+<polyline id="ex-line" fill="none" stroke="var(--text-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""/>
+<circle id="ex-dot" r="5" cx="60" cy="130" fill="var(--text-accent)"/>
+</svg>
+<p id="ex-out" aria-live="polite" style="margin:4px 0 0;font-size:15px;line-height:1.5"></p>
+</div>
+<script>
+(()=>{const k=document.getElementById('ex-k'),N=60,X=n=>60+n/N*580,Y=v=>230-v*200;
+const f=(n,p)=>1-Math.pow(1-p,n),pct=v=>v<1&&v>=.995?'over 99%':Math.round(v*100)+'%';
+const draw=()=>{const p=k.value/100,pts=[];for(let n=0;n<=N;n++)pts.push(X(n).toFixed(1)+','+Y(f(n,p)).toFixed(1));
+document.getElementById('ex-line').setAttribute('points',pts.join(' '));
+const half=Math.ceil(Math.log(.5)/Math.log(1-p)),d=document.getElementById('ex-dot');
+d.style.opacity=half<=N?1:0;d.setAttribute('cx',X(Math.min(half,N)).toFixed(1));d.setAttribute('cy',Y(f(Math.min(half,N),p)).toFixed(1));
+document.getElementById('ex-kv').textContent=k.value+'%';
+document.getElementById('ex-out').textContent='Passes 50% after '+half+' tries'+(half>N?' (off this graph)':'')+' · after 20 tries: '+pct(f(20,p))};
+k.addEventListener('input',draw);draw()})();
+</script>

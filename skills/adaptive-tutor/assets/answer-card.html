@@ -1,0 +1,121 @@
+<div id="adaptive-tutor-answer">
+  <p class="text-small text-muted" data-progress hidden></p>
+  <form data-answer-form>
+    <fieldset>
+      <legend data-question></legend>
+      <div data-options></div>
+      <label class="form-label" for="ata-response" data-response-label>Your answer</label>
+      <textarea class="form-control" id="ata-response" rows="2"></textarea>
+      <div data-reason hidden>
+        <label class="form-label" for="ata-reason" data-reason-label></label>
+        <textarea class="form-control" id="ata-reason" rows="2"></textarea>
+      </div>
+    </fieldset>
+    <div class="viz-row">
+      <button class="btn btn-primary" type="button" data-send>Send answer</button>
+      <button class="btn" type="button" data-action="hint">Hint</button>
+      <button class="btn btn-ghost" type="button" data-action="explain">Show explanation</button>
+      <button class="btn btn-ghost" type="button" data-action="skip">Skip</button>
+    </div>
+  </form>
+  <p data-error class="text-destructive" role="alert"></p>
+  <p data-status aria-live="polite"></p>
+  <div data-fallback hidden>
+    <label class="form-label" for="ata-message">Paste this response into chat</label>
+    <textarea class="form-control" id="ata-message" readonly rows="6"></textarea>
+  </div>
+</div>
+<style>
+#adaptive-tutor-answer [hidden] { display: none !important; }
+#adaptive-tutor-answer fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+#adaptive-tutor-answer legend { white-space: pre-wrap; overflow-wrap: anywhere; }
+#adaptive-tutor-answer form, #adaptive-tutor-answer fieldset, #adaptive-tutor-answer [data-reason] { display: grid; gap: 10px; }
+#adaptive-tutor-answer [data-options] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; margin-block: 4px; white-space: normal; overflow-wrap: anywhere; }
+</style>
+<script type="application/json" id="adaptive-tutor-activity">__ADAPTIVE_TUTOR_ACTIVITY__</script>
+<script>
+(() => {
+  const root = document.getElementById('adaptive-tutor-answer');
+  const q = selector => root.querySelector(selector);
+  const config = JSON.parse(document.getElementById('adaptive-tutor-activity').textContent);
+  let selection = null;
+  let busy = false;
+  q('[data-question]').textContent = config.question;
+  if (config.progress) {
+    q('[data-progress]').textContent = config.progress;
+    q('[data-progress]').hidden = false;
+  }
+  const choice = config.responseMode === 'choice';
+  q('[data-options]').hidden = !choice;
+  q('[data-response-label]').textContent = choice ? 'Or write your own answer' : 'Your answer';
+  q('#ata-response').placeholder = config.placeholder || (choice ? 'Optional alternative to the choices' : 'A short answer is enough');
+  if (choice && config.reasonPrompt) {
+    q('[data-reason]').hidden = false;
+    q('[data-reason-label]').textContent = config.reasonPrompt;
+  }
+  const optionInputs = [];
+  for (const [index, option] of (config.options || []).entries()) {
+    const label = document.createElement('label');
+    label.className = 'form-check';
+    const input = document.createElement('input');
+    input.type = 'radio'; input.className = 'form-check-input';
+    input.name = 'ata-choice'; input.value = String(index);
+    const text = document.createElement('span');
+    text.className = 'form-check-label';
+    text.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      selection = index;
+      q('#ata-response').value = '';
+      q('[data-error]').textContent = '';
+    });
+    optionInputs.push(input);
+    label.append(input, text); q('[data-options]').append(label);
+  }
+  q('#ata-response').addEventListener('input', () => {
+    selection = null;
+    optionInputs.forEach(input => input.checked = false);
+    q('[data-error]').textContent = '';
+  });
+  async function submit(action) {
+    if (busy) return;
+    const answer = selection === null ? q('#ata-response').value.trim() : config.options[selection];
+    if (action === 'answer' && !answer) {
+      q('[data-error]').textContent = choice ? 'Choose an option or write an answer.' : 'Write an answer, or ask for a hint.';
+      return;
+    }
+    q('[data-error]').textContent = '';
+    const response = {itemId: config.id, topic: config.topic, question: config.question, action};
+    if (config.mode) response.mode = config.mode;
+    if (action === 'answer') {
+      response.answer = answer;
+      if (selection !== null) response.selectedOption = String.fromCharCode(65 + selection);
+      if (q('#ata-reason').value.trim()) response.reasoning = q('#ata-reason').value.trim();
+    }
+    const prompt = 'Adaptive-tutor activity response for the item below:\n'
+      + JSON.stringify(response, null, 2)
+      + '\nContinue the existing tutoring session without setup. Evaluate an answer before adapting; for hint, explanation, or skip, honor that action. If this is an earlier item, interpret it in that context.';
+    q('#ata-message').value = prompt;
+    q('[data-fallback]').hidden = false;
+    q('[data-status]').textContent = '';
+    if (typeof window.openai?.sendFollowUpMessage !== 'function') {
+      q('[data-status]').textContent = 'Sending is unavailable here; paste the response below into chat.';
+      return;
+    }
+    busy = true;
+    q('[data-answer-form]').querySelectorAll('button, input, textarea').forEach(el => el.disabled = true);
+    try {
+      await window.openai.sendFollowUpMessage({prompt, title: action === 'answer' ? 'Send this answer to your tutor' : 'Ask your tutor'});
+      q('[data-status]').textContent = 'Check chat for feedback. If you canceled, retry or paste the response below.';
+    } catch (error) {
+      q('[data-status]').textContent = 'The response could not be sent; paste it into chat below.';
+    } finally {
+      busy = false;
+      q('[data-answer-form]').querySelectorAll('button, input, textarea').forEach(el => el.disabled = false);
+    }
+  }
+  q('[data-answer-form]').addEventListener('submit', event => { event.preventDefault(); submit('answer'); });
+  q('[data-send]').addEventListener('click', () => submit('answer'));
+  root.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => submit(button.dataset.action)));
+})();
+</script>
