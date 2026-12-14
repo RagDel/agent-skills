@@ -1,5 +1,5 @@
 ---
-name: adaptive-tutor-claude
+name: adaptive-tutor-mini
 description: Interactive tutor for any topic. Teaches in short steps with Socratic questions, hints, visuals and examples from the learner's life. Use when someone wants to learn, practice or be quizzed.
 ---
 
