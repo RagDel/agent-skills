@@ -1,12 +1,13 @@
 # Agent skills
 
-Custom skills for Codex and Claude Code: interactive tutors and a reviewer for inspecting an agent's work.
+Custom skills for Codex and Claude Code: interactive tutors, a reviewer for inspecting an agent's work, and a publisher for sharing your own skills.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
 | [Adaptive Tutor](#adaptive-tutor) | Teaches any topic in seven modes, from guided lessons to mastery checks | `adaptive-tutor-codex` | `adaptive-tutor-claude` |
 | [Adaptive Tutor Mini](#adaptive-tutor-mini) | Teaches any topic in short visual steps | `adaptive-tutor-mini-codex` | `adaptive-tutor-mini-claude` |
 | [HTML Reviewer](#html-reviewer) | Presents work on a local page where you compare, approve and leave notes | `html-reviewer` | `html-reviewer` |
+| [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
 
 Each tutor comes in two versions that teach the same way. Each version uses its own app's interactive cards, so install the one made for your agent. In Codex, start a skill with `$` and its name. In Claude Code, use `/` and its name.
 
@@ -53,7 +54,7 @@ $adaptive-tutor-mini-codex Teach me SQL joins using a bookstore example.
 
 **Requirements**
 
-- [Codex version](skills/adaptive-tutor-mini-codex/SKILL.md): the Visualize plugin and Python 3.10+ for cards and visuals. It starts only when you name it, so the full tutor stays the default.
+- [Codex version](skills/adaptive-tutor-mini-codex/SKILL.md): the Visualize plugin and Python 3.10+ for cards and visuals. It starts only when you name it.
 - [Claude version](skills/adaptive-tutor-mini-claude/SKILL.md): the Claude desktop app for cards and visuals. In a terminal you get text diagrams and lettered choices.
 
 ## HTML Reviewer
@@ -76,6 +77,28 @@ $html-reviewer Show me these three logo options side by side.
 
 **Requirements:** an agent that can edit files and run a local server. The same version works for Codex and Claude Code.
 
+## Skill Publisher
+
+Your agent prepares a skill that works on your computer, so that other people can install and use it. [Read the skill](skills/skill-publisher/SKILL.md).
+
+**Use it for** a first upload, an update, a rename, or deciding whether a skill needs separate Claude and Codex versions.
+
+```text
+$skill-publisher Upload my meeting-notes skill to my skills repository.
+/skill-publisher Is my installed copy newer than the one on GitHub?
+/skill-publisher Can this skill work in both Claude and Codex?
+```
+
+**What you get**
+
+- One neutral skill where possible, or matching `-claude` and `-codex` versions where that would lose useful features.
+- A check for private information, broken links, wrong names and leftovers from the other agent.
+- A comparison of your installed and published copies that says when it cannot tell which is newer.
+- A list of every commit, file and email address that an upload would make public.
+- A short README block for each skill, and a summary to approve before anything is uploaded.
+
+**Requirements:** Git and a GitHub account. The checks run as a script with Python 3.8+; without it, the agent checks by reading the files. The same version works for Codex and Claude Code.
+
 ## Install
 
 Run the commands for the skills you want in your project with [the skills CLI](https://github.com/vercel-labs/skills). Add `-g` to install for your user across projects.
@@ -86,6 +109,7 @@ Run the commands for the skills you want in your project with [the skills CLI](h
 npx skills add RagDel/agent-skills --skill adaptive-tutor-codex -a codex
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-codex -a codex
 npx skills add RagDel/agent-skills --skill html-reviewer -a codex
+npx skills add RagDel/agent-skills --skill skill-publisher -a codex
 ```
 
 **Claude Code**
@@ -94,13 +118,14 @@ npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 npx skills add RagDel/agent-skills --skill adaptive-tutor-claude -a claude-code
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-claude -a claude-code
 npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
+npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
 ```
 
 **By hand:** choose **Code → Download ZIP**. Copy the complete folder of each skill you want from `skills/` into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Start a fresh session and try an example above.
 
 ### Updating from earlier names
 
-Install the new version, then delete the old folder.
+Install the new version and try it. Before you delete the old folder, save any changes you made in it.
 
 | Old name | New name |
 | --- | --- |
@@ -108,3 +133,7 @@ Install the new version, then delete the old folder.
 | `adaptive-tutor-mini` | `adaptive-tutor-mini-codex` or `adaptive-tutor-mini-claude` |
 
 The first release used the name `adaptive-tutor-claude` for Mini. That name now belongs to the full tutor.
+
+## Licence
+
+[MIT](LICENSE). You may use, change and share these skills if you keep the licence text.
