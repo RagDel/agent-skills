@@ -26,7 +26,7 @@ Move from recognizing (choosing) toward recalling and applying (free-form) as th
 - When the card's "Next" message arrives, don't repeat the takeaway. React in a line and move on.
 - A right first pick may be a lucky guess. On key ideas, sometimes follow up with a quick free-form "why?", or check it at the checkpoint.
 
-The card template and its two modes are described in visuals.md. Without a visual tool, write the options as bold letters and ask for a letter or their own words:
+The card template and its two modes are described in visuals.md. Without show_widget, write the options as bold letters and ask for a letter or their own words:
 
 **A)** It returns 0 after a while
 **B)** It keeps calling itself until it crashes

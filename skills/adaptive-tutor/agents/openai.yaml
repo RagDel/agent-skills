@@ -1,6 +1,0 @@
-interface:
-  display_name: "Adaptive Tutor"
-  short_description: "Learn through practice, feedback, and transfer"
-  default_prompt: "Use $adaptive-tutor to help me choose a learning mode and tailor a session."
-policy:
-  allow_implicit_invocation: true

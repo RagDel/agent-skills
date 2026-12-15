@@ -15,16 +15,15 @@ Before asking anything, gather these five items. Keep them as a private learner 
 ## 2. Ask only for what's missing
 
 - **Nothing missing:** skip setup and start.
-- **Inline visual tool available:** show [assets/setup-form.html](../assets/setup-form.html). Delete the groups whose answers you already have, translate the labels into the learner's language, and pass the result as the widget code. The answers arrive as the learner's next message, for example `Tutoring session details — Topic: … · Mode: Practice · Level: Know the basics · Tone: … · About me: …`.
-- **Learner skips the form:** use Learn and a calm tone, and make step 1's question double as a level check.
-- **No inline visual tool:** ask in one short message, for example:
+- **show_widget available** (Claude desktop, claude.ai, mobile): read the read_me guide with the elicitation module, then show [assets/setup-form.html](../assets/setup-form.html). Delete the groups whose answers you already have, translate the labels into the learner's language, and pass the result as the widget code. After the form, write one short line such as "Answer what you like, or skip and I'll choose." and stop. The answers arrive as the learner's next message, for example `Tutoring session details — Topic: … · Mode: Practice · Level: Know the basics · Tone: … · About me: …`.
+- **Learner skips the form** (`(Skipped the form — proceed with defaults)`): use Learn and a calm tone, and make step 1's question double as a level check.
+- **Claude Code in a terminal:** AskUserQuestion suits the setup choices (mode, level, tone), all in one call. Ask about their world in chat. Use that tool only for setup, never for quiz questions.
+- **Neither tool:** ask in one short message, for example:
 
   > Quick setup. Answer what you like:
   > 1. Learn it step by step, practice problems, or test what you know?
   > 2. New to it, know the basics, or fairly confident?
   > 3. What do you do or enjoy? I'll use it in examples.
-
-- **Claude Code without the visual tool:** the multiple-choice question tool (AskUserQuestion) suits the setup choices (mode, level, tone). Ask about their world in chat. Use that tool only for setup, never for quiz questions.
 
 ## 3. Modes
 

@@ -1,21 +1,80 @@
 # Agent skills
 
-Custom skills for Codex and Claude Code: two interactive tutors and a reviewer for inspecting an agent's work.
+Custom skills for Codex and Claude Code: interactive tutors and a reviewer for inspecting an agent's work.
+
+| Skill | What it does | Codex | Claude Code |
+| --- | --- | --- | --- |
+| [Adaptive Tutor](#adaptive-tutor) | Teaches any topic in seven modes, from guided lessons to mastery checks | `adaptive-tutor-codex` | `adaptive-tutor-claude` |
+| [Adaptive Tutor Mini](#adaptive-tutor-mini) | Teaches any topic in short visual steps | `adaptive-tutor-mini-codex` | `adaptive-tutor-mini-claude` |
+| [HTML Reviewer](#html-reviewer) | Presents work on a local page where you compare, approve and leave notes | `html-reviewer` | `html-reviewer` |
+
+Each tutor comes in two versions that teach the same way. Each version uses its own app's interactive cards, so install the one made for your agent. In Codex, start a skill with `$` and its name. In Claude Code, use `/` and its name.
 
 ## Adaptive Tutor
 
-Learn a topic one question at a time. Codex can use both editions. Claude Code users can install Mini. Both wait for your answer and adapt the next question to what you understood.
+A tutor that makes you do the thinking. It asks, gives hints in small increments, repairs misconceptions and checks what you can do on your own.
 
-| Edition | Best for | Try it |
-| --- | --- | --- |
-| [Adaptive Tutor](skills/adaptive-tutor/SKILL.md) | Seven modes including Socratic dialogue, teach-back and mastery checks. Optional HTML activities use Python 3.10+. | `$adaptive-tutor Teach me SQL joins in 10 minutes. Use a bookstore example.` |
-| [Adaptive Tutor Mini](skills/adaptive-tutor-mini/SKILL.md) | Learn, Practice or Test me. Follow a short visual path with regular checkpoints. | `$adaptive-tutor-mini Teach me SQL joins using a bookstore example.` |
+**Use it for** a full study session, a learning plan, exam preparation, or explaining something back to find your gaps.
+
+```text
+$adaptive-tutor-codex Teach me SQL joins in 10 minutes. Use a bookstore example.
+/adaptive-tutor-claude Quiz me on conditional probability, one problem at a time.
+/adaptive-tutor-claude I have 6 hours to learn basic SQL reports. Make a plan.
+```
+
+**What you get**
+
+- Seven modes: Learn, Socratic, Practice, Teach-back, Mastery Check, Rapid Plan and Review.
+- A short form for topic, mode, time and depth. Anything you already said is not asked again.
+- Answer cards with choices or free text, plus Hint, Show explanation and Skip.
+
+**Requirements**
+
+- [Codex version](skills/adaptive-tutor-codex/SKILL.md): the Visualize plugin and Python 3.10+ for the form and cards.
+- [Claude version](skills/adaptive-tutor-claude/SKILL.md): the Claude desktop app for the form and cards. In a terminal, setup uses Claude Code's question prompt and you answer questions in the chat.
+
+## Adaptive Tutor Mini
+
+A lighter tutor with brief turns. It splits a topic into 5 to 9 steps, shows your path, and builds examples from your work and interests.
+
+**Use it for** a quick lesson, some practice, or finding your level.
+
+```text
+$adaptive-tutor-mini-codex Teach me SQL joins using a bookstore example.
+/adaptive-tutor-mini-claude Teach me recursion. I make games in Godot.
+/adaptive-tutor-mini-claude Test me on compound interest.
+```
+
+**What you get**
+
+- Three modes: Learn, Practice and Test me.
+- Question cards that respond to each wrong pick with a nudge, then hints.
+- Step-through animations, graphs with sliders and a progress path.
+
+**Requirements**
+
+- [Codex version](skills/adaptive-tutor-mini-codex/SKILL.md): the Visualize plugin and Python 3.10+ for cards and visuals. It starts only when you name it, so the full tutor stays the default.
+- [Claude version](skills/adaptive-tutor-mini-claude/SKILL.md): the Claude desktop app for cards and visuals. In a terminal you get text diagrams and lettered choices.
 
 ## HTML Reviewer
 
-[HTML Reviewer](skills/html-reviewer/SKILL.md) tells your agent to present work as an interactive local page. Compare alternatives, approve or reject each version, and leave notes with pasted screenshots. Notes are saved to disk so an agent can pick them up in a later session. It is written for both Codex and Claude Code, and needs an agent that can edit files and run a local server.
+Your agent presents its work as an interactive page on your computer instead of a long message. [Read the skill](skills/html-reviewer/SKILL.md).
 
-Try it: `$html-reviewer Show me these three logo options side by side.`
+**Use it for** comparing alternatives, or reviewing designs, documents, plans, data, code changes and media.
+
+```text
+$html-reviewer Show me these three logo options side by side.
+/html-reviewer Let me review this plan section by section.
+```
+
+**What you get**
+
+- Alternatives grouped together, each with its version and status.
+- Buttons to reject, keep as a candidate, or approve an exact version of an artwork.
+- Notes with pasted screenshots, saved to disk so an agent can read them in a later session.
+- Zoom and pan for every image, sprite and animation.
+
+**Requirements:** an agent that can edit files and run a local server. The same version works for Codex and Claude Code.
 
 ## Install
 
@@ -23,23 +82,29 @@ Run the commands for the skills you want in your project with [the skills CLI](h
 
 **Codex**
 
-Use `$adaptive-tutor-mini` to choose Mini explicitly. With both installed, the full tutor remains the default for general tutoring requests.
-
 ```sh
-npx skills add RagDel/agent-skills --skill adaptive-tutor -a codex
-npx skills add RagDel/agent-skills --skill adaptive-tutor-mini -a codex
+npx skills add RagDel/agent-skills --skill adaptive-tutor-codex -a codex
+npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-codex -a codex
 npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 ```
 
 **Claude Code**
 
-Mini was previously published as `adaptive-tutor-claude`. After installing Mini, try `/adaptive-tutor-mini Teach me SQL joins using a bookstore example.` Start the reviewer with `/html-reviewer`.
-
 ```sh
-npx skills add RagDel/agent-skills --skill adaptive-tutor-mini -a claude-code
+npx skills add RagDel/agent-skills --skill adaptive-tutor-claude -a claude-code
+npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-claude -a claude-code
 npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
 ```
 
-For manual installation, download the repository ZIP from **Code → Download ZIP**. Copy the complete folder for each skill you want from `skills/` into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Start a fresh session and try an example above.
+**By hand:** choose **Code → Download ZIP**. Copy the complete folder of each skill you want from `skills/` into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Start a fresh session and try an example above.
 
-The tutors' interactive visuals depend on your client. If it cannot display them, ask for a text diagram and answer in chat.
+### Updating from earlier names
+
+Install the new version, then delete the old folder.
+
+| Old name | New name |
+| --- | --- |
+| `adaptive-tutor` | `adaptive-tutor-codex` or `adaptive-tutor-claude` |
+| `adaptive-tutor-mini` | `adaptive-tutor-mini-codex` or `adaptive-tutor-mini-claude` |
+
+The first release used the name `adaptive-tutor-claude` for Mini. That name now belongs to the full tutor.

@@ -182,7 +182,7 @@
     if (field('goal').value.trim()) request.goal = field('goal').value.trim();
     if (field('context').value.trim()) request.priorKnowledgeOrContext = field('context').value.trim();
     if (selected.name === 'Rapid Plan' && field('total').value.trim()) request.totalStudyBudget = field('total').value.trim();
-    const prompt = 'Use $adaptive-tutor. I have completed the session chooser.\n'
+    const prompt = 'Use $adaptive-tutor-codex. I have completed the session chooser.\n'
       + JSON.stringify(request, null, 2)
       + '\nBegin tutoring with these choices; do not show the mode menu or repeat answered setup questions. Keep the scope realistic for this session. If needed, use one small diagnostic before proceeding.';
     q('#at-message').value = prompt;

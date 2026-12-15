@@ -1,0 +1,95 @@
+<div id="tutor-setup">
+  <form>
+    <label class="form-label" data-group="topic"><span data-text="topic"></span>
+      <textarea class="form-control" rows="2" name="topic" data-hint="topicHint"></textarea>
+    </label>
+    <div data-group="mode"><p id="ts-mode" data-text="mode"></p><div class="viz-controls" role="group" aria-labelledby="ts-mode" data-choices="mode"></div></div>
+    <div data-group="level"><p id="ts-level" data-text="level"></p><div class="viz-controls" role="group" aria-labelledby="ts-level" data-choices="level"></div></div>
+    <div data-group="tone"><p id="ts-tone" data-text="tone"></p><div class="viz-controls" role="group" aria-labelledby="ts-tone" data-choices="tone"></div></div>
+    <label class="form-label" data-group="about"><span data-text="about"></span>
+      <textarea class="form-control" rows="2" name="about" data-hint="aboutHint"></textarea>
+    </label>
+    <div class="viz-row"><button class="btn btn-primary" type="button" data-start data-text="start"></button></div>
+  </form>
+  <p class="text-destructive" role="alert" data-error></p>
+  <p class="text-small text-muted" aria-live="polite" data-status></p>
+  <label class="form-label" data-fallback hidden><span data-text="paste"></span>
+    <textarea class="form-control" rows="6" readonly></textarea>
+  </label>
+</div>
+<style>
+#tutor-setup, #tutor-setup form { display: grid; gap: 14px; }
+#tutor-setup [data-group] { display: grid; gap: 6px; }
+#tutor-setup [hidden], #tutor-setup p:empty { display: none !important; }
+</style>
+<script type="application/json" id="tutor-setup-config">__TUTOR_CONFIG__</script>
+<script>
+(() => {
+  const root = document.getElementById('tutor-setup');
+  const config = JSON.parse(document.getElementById('tutor-setup-config').textContent);
+  const text = Object.assign({
+    topic: 'What do you want to learn, and what for?', topicHint: 'SQL joins, to build my monthly sales report',
+    mode: 'How should we work?', level: 'How much do you already know?', tone: 'How do you like to be taught?',
+    about: "What do you do or enjoy? I'll use it in examples.", aboutHint: 'Web designer, into football and photography',
+    start: 'Start learning', needTopic: 'Write what you want to learn first.',
+    paste: 'Sending is unavailable here. Paste this into the chat:',
+    sent: 'Check the chat for the next step. If you canceled, press the button again.',
+    'Learn': 'Learn step by step', 'Practice': 'Practice with hints', 'Test me': 'Test me, no hints'
+  }, config.labels);
+  const choices = {
+    mode: ['Learn', 'Practice', 'Test me'],
+    level: ['New to it', 'Know the basics', 'Fairly confident'],
+    tone: ['Playful, with challenges', 'Calm, step by step', 'Brief and direct']
+  };
+  const known = config.known || {};
+  const picked = {};
+  let busy = false;
+  const q = selector => root.querySelector(selector);
+  root.querySelectorAll('[data-text]').forEach(el => { el.textContent = text[el.dataset.text]; });
+  root.querySelectorAll('[data-hint]').forEach(el => { el.placeholder = text[el.dataset.hint]; });
+  root.querySelectorAll('[data-group]').forEach(el => { el.hidden = el.dataset.group in known; });
+  for (const name in choices) {
+    const box = q('[data-choices="' + name + '"]');
+    for (const value of choices[name]) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'btn'; button.textContent = text[value] || value;
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        picked[name] = picked[name] === value ? undefined : value;
+        for (const other of box.children) other.setAttribute('aria-pressed', String(other === button && picked[name] === value));
+      });
+      box.append(button);
+    }
+  }
+  async function start() {
+    if (busy) return;
+    const answers = {
+      Topic: known.topic || q('[name="topic"]').value.trim(), Mode: known.mode || picked.mode,
+      Level: known.level || picked.level, Tone: known.tone || picked.tone,
+      'About me': known.about || q('[name="about"]').value.trim()
+    };
+    if (!answers.Topic) {
+      q('[data-error]').textContent = text.needTopic;
+      q('[name="topic"]').focus();
+      return;
+    }
+    const prompt = 'Use $adaptive-tutor-mini-codex. Setup is done:\n'
+      + Object.entries(answers).filter(([, value]) => value).map(([key, value]) => key + ': ' + value).join('\n')
+      + '\nStart with the path and step 1. Do not show the setup form again.';
+    const box = q('[data-fallback]');
+    box.querySelector('textarea').value = prompt;
+    if (typeof window.openai?.sendFollowUpMessage !== 'function') { box.hidden = false; return; }
+    busy = true;
+    try {
+      await window.openai.sendFollowUpMessage({prompt, title: text.start});
+      box.hidden = true;
+      q('[data-status]').textContent = text.sent;
+    } catch (error) {
+      box.hidden = false;
+    } finally { busy = false; }
+  }
+  q('[name="topic"]').addEventListener('input', () => { q('[data-error]').textContent = ''; });
+  q('form').addEventListener('submit', event => { event.preventDefault(); start(); });
+  q('[data-start]').addEventListener('click', start);
+})();
+</script>

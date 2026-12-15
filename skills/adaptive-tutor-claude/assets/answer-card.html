@@ -1,0 +1,36 @@
+<style>
+.ac fieldset{border:0;margin:0 0 12px;padding:0;min-width:0}
+.ac legend{padding:0;margin:0 0 10px;font-size:16px;font-weight:500;line-height:1.5}
+.ac-o label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border:0.5px solid var(--border-strong);border-radius:var(--radius);font-size:15px;line-height:1.45;cursor:pointer;overflow-wrap:anywhere}
+.ac-o label:has(:checked){border-color:var(--border-accent);background:var(--bg-accent);color:var(--text-accent)}
+.ac-o input{flex:none;margin:3px 0 0}
+.ac-l{display:block;margin:0 0 4px;font-size:13px;color:var(--text-secondary)}
+.ac textarea{width:100%;box-sizing:border-box;margin:0 0 10px}
+</style>
+<h2 class="sr-only">Question from your tutor with an answer form</h2>
+<form class="ac" data-item="Q1 · Conditional probability" style="padding:.5rem 0">
+<p style="margin:0 0 4px;font-size:13px;color:var(--text-secondary)">Current challenge: reason about what is left</p>
+<fieldset><legend>A bag has 3 red, 2 blue and 4 green counters. The counter you drew is not blue. What is the chance it is red?</legend>
+<div class="ac-o">
+<label><input type="radio" name="ac"><span>3/9</span></label>
+<label><input type="radio" name="ac"><span>3/7</span></label>
+<label><input type="radio" name="ac"><span>3/5</span></label>
+</div>
+<label class="ac-l" for="ac-own">Or write your own answer</label><textarea id="ac-own" rows="2"></textarea>
+<label class="ac-l" for="ac-why">Which counters are still possible? (optional)</label><textarea id="ac-why" rows="2"></textarea>
+</fieldset>
+<p class="ac-err" role="alert" style="margin:0 0 8px;font-size:13px;color:var(--text-danger)"></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="submit">Send answer ↗</button><button type="button" data-ask="Give me a hint">Hint ↗</button><button type="button" data-ask="Show me the explanation">Show explanation ↗</button><button type="button" data-ask="Skip this one">Skip ↗</button></div>
+<p class="ac-ok" aria-live="polite" style="margin:8px 0 0;font-size:13px;color:var(--text-secondary)"></p>
+</form>
+<script>
+(()=>{const f=document.querySelector('.ac'),q=s=>f.querySelector(s),own=q('#ac-own'),why=q('#ac-why'),err=q('.ac-err'),ok=q('.ac-ok');
+const opts=[...f.querySelectorAll('.ac-o input')],L=i=>String.fromCharCode(65+i);
+opts.forEach((o,i)=>{const s=o.nextElementSibling;s.textContent=L(i)+'. '+s.textContent.trim();o.addEventListener('change',()=>{own.value='';err.textContent=''})});
+own.addEventListener('input',()=>{opts.forEach(o=>o.checked=false);err.textContent=''});
+const tell=t=>{try{sendPrompt(f.dataset.item+' — '+t);ok.textContent='It is in the chat box. Send it if it has not gone yet.'}catch(e){err.textContent='Could not reach the chat. Type your answer there instead.'}};
+f.addEventListener('submit',e=>{e.preventDefault();const i=opts.findIndex(o=>o.checked),a=i<0?own.value.trim():opts[i].nextElementSibling.textContent;
+if(!a){err.textContent=opts.length?'Choose an option or write an answer first.':'Write an answer first, or ask for a hint.';return}
+const w=why?why.value.trim():'';tell('My answer: '+a+(w?' · Why: '+w:''))});
+f.querySelectorAll('[data-ask]').forEach(b=>b.addEventListener('click',()=>{err.textContent='';tell(b.dataset.ask)}))})();
+</script>

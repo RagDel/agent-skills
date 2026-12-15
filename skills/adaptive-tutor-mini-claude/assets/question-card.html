@@ -33,7 +33,7 @@ const tell=t=>{try{sendPrompt(t);return true}catch(e){line('Could not reach the 
 const hint=()=>{if(used>=hints.length)return false;line('Hint: '+hints[used++]);if(used===hints.length&&hb)hb.textContent='Explain it ↗';return true};
 opts.forEach((b,i)=>{b.type='button';b.textContent=L(i)+'. '+b.textContent.trim();b.addEventListener('click',()=>{
 if(done)return;
-if(send){done=true;b.classList.add('pick');opts.forEach(o=>o.disabled=true);if(tell(step+' · My answer: '+b.textContent))line('Answer passed to the chat.');return}
+if(send){done=true;b.classList.add('pick');opts.forEach(o=>o.disabled=true);if(tell(step+' · My answer: '+b.textContent))line('Your answer is in the chat box. Send it if it has not gone yet.');return}
 if(b.hasAttribute('data-ok')){done=true;b.classList.add('ok');opts.forEach(o=>o.disabled=true);say.textContent='';const w=q('.tq-why');line('✓ '+(w?w.textContent.trim():'Right.'));if(hb)hb.hidden=true;if(nb)nb.hidden=false;return}
 miss.push(L(i));b.classList.add('no');b.disabled=true;line('✗ '+(b.dataset.fb||'Not quite. Try another one.'));if(miss.length>=2)hint()})});
 if(hb)hb.addEventListener('click',()=>{if(!hint())tell("I'm stuck on "+step+(miss.length?' (tried '+miss.join(', ')+')':'')+'. Explain it another way.')});

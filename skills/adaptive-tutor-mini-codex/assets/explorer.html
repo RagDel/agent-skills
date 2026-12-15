@@ -1,0 +1,57 @@
+<div id="tutor-explorer">
+  <label class="form-label"><span>Drop chance per try: <strong class="tabular-nums" data-value></strong></span>
+    <input class="form-range" type="range" min="1" max="25" step="1" value="5" data-slider>
+  </label>
+  <svg viewBox="0 0 360 220" role="img" aria-labelledby="te-title te-desc">
+    <title id="te-title">Chance of at least one drop</title>
+    <desc id="te-desc">A curve that rises toward 100 percent as the number of tries grows. A dot marks where it passes 50 percent.</desc>
+    <line x1="46" y1="180" x2="346" y2="180"/>
+    <line x1="46" y1="20" x2="46" y2="180"/>
+    <line class="guide" x1="46" y1="100" x2="346" y2="100"/>
+    <text class="end" x="40" y="20">100%</text>
+    <text class="end" x="40" y="100">50%</text>
+    <text class="end" x="40" y="180">0%</text>
+    <text x="46" y="200">0</text>
+    <text class="end" x="346" y="200">60 tries</text>
+    <polyline data-line points=""/>
+    <circle data-dot r="5" cx="46" cy="100"/>
+  </svg>
+  <p aria-live="polite" data-readout></p>
+</div>
+<style>
+#tutor-explorer { display: grid; gap: 10px; }
+#tutor-explorer svg { width: 100%; max-width: 560px; height: auto; }
+#tutor-explorer svg line { stroke: var(--muted-foreground); stroke-width: 1; }
+#tutor-explorer svg .guide { stroke: var(--border); stroke-dasharray: 4 4; }
+#tutor-explorer svg text { fill: var(--muted-foreground); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+#tutor-explorer svg .end { text-anchor: end; }
+#tutor-explorer polyline { fill: none; stroke: var(--viz-series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#tutor-explorer circle { fill: var(--viz-series-1); }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('tutor-explorer');
+  const q = selector => root.querySelector(selector);
+  const last = 60;
+  const f = (n, p) => 1 - Math.pow(1 - p, n);
+  const x = n => 46 + n / last * 300;
+  const y = value => 180 - value * 160;
+  const percent = value => value < 1 && value >= .995 ? 'over 99%' : Math.round(value * 100) + '%';
+  function draw() {
+    const p = q('[data-slider]').value / 100;
+    const points = [];
+    for (let n = 0; n <= last; n++) points.push(x(n).toFixed(1) + ',' + y(f(n, p)).toFixed(1));
+    q('[data-line]').setAttribute('points', points.join(' '));
+    const half = Math.ceil(Math.log(.5) / Math.log(1 - p));
+    const dot = q('[data-dot]');
+    dot.style.opacity = half <= last ? 1 : 0;
+    dot.setAttribute('cx', x(Math.min(half, last)).toFixed(1));
+    dot.setAttribute('cy', y(f(Math.min(half, last), p)).toFixed(1));
+    q('[data-value]').textContent = q('[data-slider]').value + '%';
+    q('[data-readout]').textContent = 'Passes 50% after ' + half + ' tries' + (half > last ? ' (off this graph)' : '')
+      + ' · after 20 tries: ' + percent(f(20, p));
+  }
+  q('[data-slider]').addEventListener('input', draw);
+  draw();
+})();
+</script>

@@ -1,0 +1,140 @@
+<div id="tutor-question">
+  <p class="text-small text-muted" data-step></p>
+  <form>
+    <fieldset>
+      <legend data-question></legend>
+      <div data-options></div>
+    </fieldset>
+    <div class="viz-row">
+      <button class="btn btn-primary" type="button" data-go></button>
+      <button class="btn" type="button" data-hint hidden></button>
+      <button class="btn btn-primary" type="button" data-next hidden></button>
+    </div>
+  </form>
+  <p class="text-destructive" role="alert" data-error></p>
+  <div aria-live="polite" data-say></div>
+  <p class="text-small text-muted" data-own></p>
+  <label class="form-label" data-fallback hidden><span data-paste></span>
+    <textarea class="form-control" rows="3" readonly></textarea>
+  </label>
+</div>
+<style>
+#tutor-question { display: grid; gap: 10px; }
+#tutor-question [hidden], #tutor-question p:empty { display: none !important; }
+#tutor-question [data-step] { padding-inline-end: 90px; }
+#tutor-question form { display: grid; gap: 12px; }
+#tutor-question fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+#tutor-question legend { padding: 0; margin-bottom: 8px; font-weight: 500; overflow-wrap: anywhere; }
+#tutor-question [data-options] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; white-space: normal; overflow-wrap: anywhere; }
+#tutor-question .tq-row { padding-inline: 10px; border-radius: var(--radius); }
+#tutor-question .tq-row.ok { background: color-mix(in srgb, var(--green) 16%, transparent); }
+#tutor-question .tq-row.no { background: color-mix(in srgb, var(--red) 12%, transparent); }
+#tutor-question [data-say] { display: grid; gap: 6px; }
+</style>
+<script type="application/json" id="tutor-question-config">__TUTOR_CONFIG__</script>
+<script>
+(() => {
+  const root = document.getElementById('tutor-question');
+  const config = JSON.parse(document.getElementById('tutor-question-config').textContent);
+  const text = Object.assign({
+    check: 'Check', send: 'Send answer', hint: 'Hint', explain: 'Explain it another way', next: 'Next step',
+    choose: 'Choose an option first.', own: 'Or answer in your own words in the chat.',
+    paste: 'Sending is unavailable here. Paste this into the chat:',
+    sent: 'Check the chat for the next step. If you canceled, press the button again.'
+  }, config.labels);
+  const q = selector => root.querySelector(selector);
+  const check = config.mode === 'check';
+  const hints = config.hints || [];
+  const missed = [];
+  const rows = [];
+  let used = 0;
+  let done = false;
+  let busy = false;
+  const letter = index => String.fromCharCode(65 + index);
+  const say = line => {
+    const p = document.createElement('p');
+    p.textContent = line;
+    q('[data-say]').append(p);
+  };
+
+  q('[data-step]').textContent = config.step;
+  q('[data-question]').textContent = config.question;
+  q('[data-go]').textContent = check ? text.check : text.send;
+  q('[data-next]').textContent = text.next;
+  q('[data-own]').textContent = text.own;
+  q('[data-paste]').textContent = text.paste;
+  q('[data-hint]').textContent = text.hint;
+  q('[data-hint]').hidden = !check;
+  config.options.forEach((option, index) => {
+    const row = document.createElement('label');
+    row.className = 'form-check tq-row';
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'tutor-option'; input.className = 'form-check-input';
+    const label = document.createElement('span');
+    label.className = 'form-check-label';
+    label.textContent = letter(index) + '. ' + option.text;
+    input.addEventListener('change', () => { q('[data-error]').textContent = ''; });
+    row.append(input, label);
+    rows.push({row, input, label});
+    q('[data-options]').append(row);
+  });
+
+  async function tell(prompt, title) {
+    if (busy) return;
+    const box = q('[data-fallback]');
+    box.querySelector('textarea').value = prompt;
+    if (typeof window.openai?.sendFollowUpMessage !== 'function') { box.hidden = false; return; }
+    busy = true;
+    try {
+      await window.openai.sendFollowUpMessage({prompt, title});
+      box.hidden = true;
+      q('[data-own]').textContent = text.sent;
+    } catch (error) {
+      box.hidden = false;
+    } finally { busy = false; }
+  }
+  function hint() {
+    if (used >= hints.length) return false;
+    say(text.hint + ': ' + hints[used++]);
+    if (used === hints.length) q('[data-hint]').textContent = text.explain;
+    return true;
+  }
+  function answer() {
+    if (done) return;
+    const index = rows.findIndex(item => item.input.checked);
+    if (index < 0) { q('[data-error]').textContent = text.choose; return; }
+    const {row, input, label} = rows[index];
+    if (!check) { tell(config.step + ' · My answer: ' + label.textContent, text.send); return; }
+    if (config.options[index].correct) {
+      done = true;
+      row.classList.add('ok');
+      label.textContent += ' ✓';
+      rows.forEach(item => { item.input.disabled = true; });
+      q('[data-say]').replaceChildren();
+      say('✓ ' + config.takeaway);
+      q('[data-go]').hidden = true;
+      q('[data-hint]').hidden = true;
+      q('[data-next]').hidden = false;
+      q('[data-next]').focus();
+      return;
+    }
+    missed.push(letter(index));
+    row.classList.add('no');
+    label.textContent += ' ✗';
+    input.checked = false;
+    input.disabled = true;
+    say('✗ ' + config.options[index].nudge);
+    if (missed.length >= 2) hint();
+  }
+  q('form').addEventListener('submit', event => { event.preventDefault(); answer(); });
+  q('[data-go]').addEventListener('click', answer);
+  q('[data-hint]').addEventListener('click', () => {
+    if (hint()) return;
+    tell("I'm stuck on " + config.step + (missed.length ? ' (tried ' + missed.join(', ') + ')' : '')
+      + '. Explain it another way.', text.explain);
+  });
+  q('[data-next]').addEventListener('click', () => tell('✓ ' + config.step + ': right on try ' + (missed.length + 1)
+    + (missed.length ? ' (first picked ' + missed.join(', ') + ')' : '') + ', ' + used + ' hint' + (used === 1 ? '' : 's')
+    + '. Next.', text.next));
+})();
+</script>

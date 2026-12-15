@@ -11,12 +11,12 @@ Use visuals because the content calls for them, not because someone is a "visual
 | The idea is… | Show it as | Make it with |
 | --- | --- | --- |
 | A process or sequence | Stepper: click through, one change per step | [assets/stepper.html](../assets/stepper.html) |
-| A mechanism changing over time | Stepper, or gentle motion that shows the behavior | stepper.html; the host's diagram guide |
+| A mechanism changing over time | Stepper, or gentle motion that shows the behavior | stepper.html; the read_me diagram module |
 | A relationship between quantities | Graph the learner changes with a slider | [assets/explorer.html](../assets/explorer.html) |
-| Data or measurements | Bar or line chart | The host's chart guide (Chart.js) |
+| Data or measurements | Bar or line chart | The read_me chart module (Chart.js) |
 | A comparison of 2–4 things | Table in your message | Markdown |
-| Parts inside parts | Structural diagram | The host's diagram guide |
-| Cause and effect, or a decision | Arrow chain or small flowchart (≤5 boxes) | The host's diagram guide, or text arrows |
+| Parts inside parts | Structural diagram | The read_me diagram module |
+| Cause and effect, or a decision | Arrow chain or small flowchart (≤5 boxes) | The read_me diagram module, or text arrows |
 | A misconception | ✗ wrong vs ✓ right side by side | Table, or two colored columns |
 | Code | Code block with the key line marked `← here` | Markdown |
 | Where the learner is | Path of steps with status | [assets/path.html](../assets/path.html) |
@@ -54,9 +54,9 @@ Put tables in your message as markdown, never inside a widget. Four columns at m
 
 ## Where visuals can render
 
-1. **Inline visual tool.** It is often called show_widget and comes with a read_me guide; in Claude Code desktop it is mcp__visualize__show_widget, which may need loading through ToolSearch. Before the first widget in a conversation, read the guide once with the modules you need: interactive for cards, steppers and explorers; elicitation for the setup form; diagram for flowcharts; chart for data. On a phone, tell the guide the platform is mobile. Follow its design rules, and end the text before each widget with one short sentence saying the visual follows.
-2. **Artifacts,** when there is no inline tool: for an occasional larger visual such as an interactive HTML page, an SVG or a Mermaid flowchart. Keep the questions in the chat.
-3. **Text only:** markdown tables, diagrams in code blocks drawn with arrows and box characters, and colored squares for color (🟦 focus, 🟩 right, 🟥 mistake, 🟨 careful, ⬜ context) with a legend the first time.
+1. **show_widget.** Claude's inline visual tool, with a read_me guide. In the Claude Code desktop app it is mcp__visualize__show_widget, which may need loading through ToolSearch. Before the first widget in a conversation, read the guide once with the modules you need: interactive for cards, steppers and explorers; elicitation for the setup form; diagram for flowcharts; chart for data. On a phone, tell the guide the platform is mobile. Follow its design rules, and end the text before each widget with one short sentence saying the visual follows.
+2. **Artifacts,** when there is no show_widget: for an occasional larger visual such as an interactive HTML page, an SVG or a Mermaid flowchart. Keep the questions in the chat.
+3. **Text only,** for example in a terminal: markdown tables, diagrams in code blocks drawn with arrows and box characters, and colored squares for color (🟦 focus, 🟩 right, 🟥 mistake, 🟨 careful, ⬜ context) with a legend the first time.
 
    ```
    countdown(3)
@@ -67,7 +67,7 @@ Put tables in your message as markdown, never inside a widget. Four columns at m
 
    Path in text: `✓ ① What recursion is → ▶ ② Base case → ③ Call stack → ④ Trace a call → ⑤ Checkpoint`
 
-**About sendPrompt.** Buttons inside widgets use sendPrompt. Depending on the app, it either sends the text at once or places it in the learner's message box for them to send. Keep these messages short and readable, and never assume one arrived.
+**About sendPrompt.** Buttons inside widgets use sendPrompt. It puts the text in the learner's message box and they send it themselves; some apps send it at once. Keep these messages short and readable, end the button's label with ↗, and never assume one arrived.
 
 ## Phones
 

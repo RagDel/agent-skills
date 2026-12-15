@@ -1,0 +1,23 @@
+<ol id="tutor-path" aria-label="Learning path"></ol>
+<style>
+#tutor-path { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; padding-inline-end: 90px; list-style: none; }
+#tutor-path li { padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--foreground); font-size: var(--font-size-small); }
+#tutor-path .done { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+#tutor-path .now { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 16%, transparent); font-weight: 500; }
+#tutor-path .shaky { border-color: var(--yellow); background: color-mix(in srgb, var(--yellow) 18%, transparent); }
+#tutor-path .miss { border-color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+</style>
+<script type="application/json" id="tutor-path-config">__TUTOR_CONFIG__</script>
+<script>
+(() => {
+  const root = document.getElementById('tutor-path');
+  const marks = {done: '✓ ', now: '▶ ', shaky: '~ ', miss: '✗ ', todo: ''};
+  JSON.parse(document.getElementById('tutor-path-config').textContent).steps.forEach((step, index) => {
+    const item = document.createElement('li');
+    item.className = step.status;
+    item.textContent = marks[step.status] + (index + 1) + ' · ' + step.name;
+    if (step.status === 'now') item.setAttribute('aria-current', 'step');
+    root.append(item);
+  });
+})();
+</script>

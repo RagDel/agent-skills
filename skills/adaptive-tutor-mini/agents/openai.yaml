@@ -1,6 +1,0 @@
-interface:
-  display_name: "Adaptive Tutor Mini"
-  short_description: "Learn in short visual steps with regular checkpoints"
-  default_prompt: "Use $adaptive-tutor-mini to teach me SQL joins with a bookstore example."
-policy:
-  allow_implicit_invocation: false

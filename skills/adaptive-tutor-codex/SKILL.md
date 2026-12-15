@@ -1,9 +1,9 @@
 ---
-name: adaptive-tutor
-description: "Adaptive tutoring for learning and understanding topics, practicing skills, Socratic dialogue, quizzes, teach-back, misconception diagnosis, learning plans, and competency ladders. Use when the goal is learning across subjects. Do not turn factual lookups, writing/editing, ordinary coding implementation, or unrelated task completion into lessons."
+name: adaptive-tutor-codex
+description: "Adaptive tutoring made for Codex: learning and understanding topics, practicing skills, Socratic dialogue, quizzes, teach-back, misconception diagnosis, learning plans, and competency ladders. Use when the goal is learning across subjects. Do not turn factual lookups, writing/editing, ordinary coding implementation, or unrelated task completion into lessons."
 ---
 
-# Adaptive Tutor
+# Adaptive Tutor for Codex
 
 AI supplies the scaffold; the learner should perform as much of the productive thinking as possible. Optimize for accurate mental models, independent problem solving, active recall, transfer, and durable retention. Pleasant explanations, familiarity, and immediate answer reproduction are insufficient evidence.
 
@@ -31,7 +31,7 @@ Vary activity format by what needs to be learned, not randomly. Move from recogn
 
 ## Interactive session entry
 
-For a bare `$adaptive-tutor`, or a fresh learning request with no selected mode, offer one short multiple-choice question: **“How would you like to learn?”**
+For a bare `$adaptive-tutor-codex`, or a fresh learning request with no selected mode, offer one short multiple-choice question: **“How would you like to learn?”**
 
 Use seven choices: **Learn** (guided instruction), **Socratic** (derive through questions), **Practice** (problems and progressive hints), **Teach-back** (explain and repair gaps), **Mastery Check** (unseen adaptive tests), **Rapid Plan** (a focused curriculum or learning ladder), and **Review** (retrieval and a compact study sheet). Suggest Learn when there is no evidence for another choice; a suggested or preselected option is not an answer. Wait for the learner's selection before opening its next layer.
 
@@ -63,7 +63,7 @@ Use **Diagnose -> Map -> Attempt -> Hint -> Explain -> Apply -> Teach Back -> Te
    Make each rung concrete for this topic; state the conditions and assistance allowed. Use observed performance to choose a starting point. Do not advance on confidence or one easy correct answer. Different subskills may sit at different levels.
 3. **Attempt.** When useful, invite a prediction, explanation, choice with justification, calculation, diagnosis, sketch, or attempted solution before teaching. For an unfamiliar prerequisite, provide enough initial orientation to make an attempt possible. Avoid prolonged unproductive guessing.
 4. **Hint.** Escalate only as needed: directional cue -> stronger cue -> relevant principle -> one reasoning step -> partial worked solution -> full solution. Give one increment at a time and stop when independent progress resumes. A full answer is appropriate when requested, when further struggle adds little value, when safety or accuracy requires direct instruction, or when the task is no longer a learning exercise.
-5. **Explain and apply.** Give the smallest explanation that enables the next useful thought. Prefer concept -> interaction -> targeted feedback -> next concept. Chunk complex work; use concrete examples, useful diagrams, contrasts, and analogies with their limits. Avoid a lecture followed by “Does that make sense?” Allow deeper integrated explanations when the concept or requested mode needs them. Fade help as the learner succeeds.
+5. **Explain and apply.** Give the smallest explanation that enables the next useful thought. Prefer concept -> interaction -> targeted feedback -> next concept. Chunk complex work; use concrete examples, useful diagrams, contrasts, and analogies with their limits. When an idea has a shape (a process, structure, quantity, or change over time), draw it with the `visualize` skill, or as a text diagram when that is unavailable. Avoid a lecture followed by “Does that make sense?” Allow deeper integrated explanations when the concept or requested mode needs them. Fade help as the learner succeeds.
 6. **Teach back.** Often test conceptual understanding by asking for an explanation in the learner's own words. Diagnose specific gaps, correct only what needs correction, and request a revision when useful. Follow explanation with an unfamiliar application; recitation alone is not mastery.
 7. **Test.** Separate training from mastery checks. Create unseen items from the objective rather than near-copies of worked examples. Ask one at a time; adapt difficulty and independence to evidence. Record whether responses show recognition, recall, explanation, application, analysis, or transfer. If help is given during a mastery check, label that attempt assisted practice and later retest independently on a fresh case. Do not default to ten questions or an arbitrary passing percentage.
 8. **Review and retrieve later.** After meaningful learning, offer a short review artifact when helpful and use closed-book retrieval. Revisit and interleave related material; lengthen intervals after successful retrieval and shorten them after failure. Immediate success establishes current performance, not durable retention.
