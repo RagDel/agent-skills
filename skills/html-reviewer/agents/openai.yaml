@@ -1,0 +1,6 @@
+interface:
+  display_name: "HTML Reviewer"
+  short_description: "Interactive previews with durable notes and choices"
+  default_prompt: "Use $html-reviewer to present this work for review with grouped alternatives and persistent notes."
+policy:
+  allow_implicit_invocation: true
