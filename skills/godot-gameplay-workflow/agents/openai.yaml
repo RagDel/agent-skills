@@ -1,0 +1,3 @@
+interface:
+  display_name: "Godot Gameplay Workflow"
+  short_description: "Integrate Godot scenes, assets and gameplay animation"

@@ -1,0 +1,6 @@
+interface:
+  display_name: "3D Character Modeler"
+  short_description: "Model natural hands and connected character anatomy"
+
+policy:
+  allow_implicit_invocation: true

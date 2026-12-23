@@ -1,17 +1,39 @@
 # Agent skills
 
-Skills for Codex and Claude Code that help you study, create Blender assets, edit Unity projects, review work and publish skills.
+Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, review work and publish skills.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
+| [3D Character Modeler](#3d-character-modeler) | Builds and repairs Blender characters, including hands, grips and joints | `3d-character-modeler` | `3d-character-modeler` |
 | [Adaptive Tutor](#adaptive-tutor) | Teaches any topic in seven modes, from guided lessons to mastery checks | `adaptive-tutor-codex` | `adaptive-tutor-claude` |
 | [Adaptive Tutor Mini](#adaptive-tutor-mini) | Teaches any topic in short visual steps | `adaptive-tutor-mini-codex` | `adaptive-tutor-mini-claude` |
 | [Blender Asset Workflow](#blender-asset-workflow) | Builds props, edits materials and checks animation exports | `blender-asset-workflow` | `blender-asset-workflow` |
+| [Godot Gameplay Workflow](#godot-gameplay-workflow) | Integrates imported scenes, gameplay animation and navigation in Godot | `godot-gameplay-workflow` | `godot-gameplay-workflow` |
 | [HTML Reviewer](#html-reviewer) | Presents work on a local page where you compare, approve and leave notes | `html-reviewer` | `html-reviewer` |
 | [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
+| [Three.js Game Assets](#threejs-game-assets) | Builds procedural models and repairs imported assets in browser games | `threejs-game-assets` | `threejs-game-assets` |
 | [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
 
 Each tutor comes in two versions that teach the same way. Each version uses its own app's interactive cards, so install the one made for your agent. In Codex, start a skill with `$` and its name. In Claude Code, use `/` and its name.
+
+## 3D Character Modeler
+
+Your agent works on the editable character and checks its proportions, pose and joint shapes from several angles. [Read the skill](skills/3d-character-modeler/SKILL.md).
+
+**Use it for** building a character from reference images, fitting a hand to a handle or repairing a pinched wrist.
+
+```text
+$3d-character-modeler Adjust the fingers around this lantern handle. Preserve the hand size and the existing rig.
+/3d-character-modeler Review the shoulder in the raised-arm pose and show me what needs fixing before editing.
+```
+
+**What you get**
+
+- Checks for orientation, finger articulation and contact with held objects.
+- Focused repairs that protect approved areas of the character.
+- Four adjustable review checkpoints for substantial builds and close-ups for smaller corrections.
+
+**Requirements** include an editable Blender model or a brief for a new one. The agent needs Blender access for edits and a way to inspect rendered views for visual checks.
 
 ## Adaptive Tutor
 
@@ -78,6 +100,25 @@ $blender-asset-workflow Build a 40 cm toolbox and check that its lid clears the 
 
 **Requirements** include Blender and an agent that can run Blender locally or use a connected add-on. Remote generation is optional. Testing in the destination engine requires access to it.
 
+## Godot Gameplay Workflow
+
+Your agent traces a problem through the source asset, import settings, scene and running game. [Read the skill](skills/godot-gameplay-workflow/SKILL.md).
+
+**Use it for** changes that disappear after reimport, animation events that fire after cancellation or routes an actor cannot traverse.
+
+```text
+$godot-gameplay-workflow Keep my collision shapes and scripts intact when I reimport this door.
+/godot-gameplay-workflow Find out why a canceled attack still deals damage. Test the interrupted and normal attacks.
+```
+
+**What you get**
+
+- A check of which file or scene should own the change.
+- Tests of affected animation transitions, events or navigation routes.
+- A report distinguishing file and import checks from observed gameplay.
+
+**Requirements** include a Godot project and access to its files. Runtime checks require the matching Godot version. C# projects also need their .NET build tools. An MCP bridge is optional.
+
 ## HTML Reviewer
 
 Your agent presents its work as an interactive page on your computer instead of a long message. [Read the skill](skills/html-reviewer/SKILL.md).
@@ -120,6 +161,25 @@ $skill-publisher Upload my meeting-notes skill to my skills repository.
 
 **Requirements:** Git and a GitHub account. The checks run as a script with Python 3.8+; without it, the agent checks by reading the files. The same version works for Codex and Claude Code.
 
+## Three.js Game Assets
+
+Your agent can build an adjustable model in code or fix an imported asset in the project's existing renderer. [Read the skill](skills/threejs-game-assets/SKILL.md).
+
+**Use it for** repeated props, material changes that affect the wrong instance or animation playback problems.
+
+```text
+$threejs-game-assets Build a row of adjustable streetlights and keep each lamp selectable.
+/threejs-game-assets Recolor one imported car without changing the others. Verify the result in the browser.
+```
+
+**What you get**
+
+- Reproducible shape parameters and pivots for moving parts.
+- Checks for shared textures, materials and animation targets.
+- Browser verification of loading, interaction and playback when available.
+
+**Requirements** include access to the Three.js project and its dependencies. Visual and performance checks need a working browser. The optional img2threejs framework is separate.
+
 ## Unity Editor Workflow
 
 Your agent locates the right Unity Editor instance, makes changes and checks what survived a save or reimport. [Read the skill](skills/unity-mcp-workflow/SKILL.md).
@@ -146,22 +206,28 @@ Run the commands for the skills you want in your project with [the skills CLI](h
 **Codex**
 
 ```sh
+npx skills add RagDel/agent-skills --skill 3d-character-modeler -a codex
 npx skills add RagDel/agent-skills --skill adaptive-tutor-codex -a codex
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-codex -a codex
 npx skills add RagDel/agent-skills --skill blender-asset-workflow -a codex
+npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a codex
 npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 npx skills add RagDel/agent-skills --skill skill-publisher -a codex
+npx skills add RagDel/agent-skills --skill threejs-game-assets -a codex
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
 ```
 
 **Claude Code**
 
 ```sh
+npx skills add RagDel/agent-skills --skill 3d-character-modeler -a claude-code
 npx skills add RagDel/agent-skills --skill adaptive-tutor-claude -a claude-code
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-claude -a claude-code
 npx skills add RagDel/agent-skills --skill blender-asset-workflow -a claude-code
+npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
 npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
+npx skills add RagDel/agent-skills --skill threejs-game-assets -a claude-code
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code
 ```
 
@@ -180,6 +246,6 @@ The first release used the name `adaptive-tutor-claude` for Mini. That name now 
 
 ## Licence
 
-[MIT](LICENSE). You may use, change and share these skills if you keep the licence text.
+Original work in this repository uses the [MIT licence](LICENSE). Keep the applicable licence texts and notices when sharing a skill.
 
-Blender Asset Workflow and Unity Editor Workflow adapt work by the Mr. Mak Workspace contributors. Keep the original [Blender](skills/blender-asset-workflow/LICENSE) and [Unity](skills/unity-mcp-workflow/LICENSE) MIT notices with their respective skills. Each workflow reference credits the source files.
+The [Blender](skills/blender-asset-workflow/LICENSE), [Godot](skills/godot-gameplay-workflow/LICENSE), [Three.js](skills/threejs-game-assets/LICENSE) and [Unity](skills/unity-mcp-workflow/LICENSE) workflows include MIT notices from the Mr. Mak Workspace contributors. Three.js Game Assets also includes material adapted from img2threejs. Keep its [Apache 2.0 licence](skills/threejs-game-assets/LICENSE-APACHE-2.0) and [attribution and changes](skills/threejs-game-assets/NOTICE.md) with the skill.
