@@ -1,6 +1,6 @@
 # Agent skills
 
-Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, review work and publish skills.
+Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, direct 3D scenes for the web, review work and publish skills.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ Skills for Codex and Claude Code that help you study, model in Blender, build ga
 | [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
 | [Three.js Game Assets](#threejs-game-assets) | Builds procedural models and repairs imported assets in browser games | `threejs-game-assets` | `threejs-game-assets` |
 | [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
+| [Web 3D Art Direction](#web-3d-art-direction) | Checks framing, lighting and the first interaction in 3D websites and browser games | `web-3d-art-direction` | `web-3d-art-direction` |
 
 Each tutor comes in two versions that teach the same way. Each version uses its own app's interactive cards, so install the one made for your agent. In Codex, start a skill with `$` and its name. In Claude Code, use `/` and its name.
 
@@ -199,6 +200,25 @@ $unity-mcp-workflow Fix the collider on this prefab instance and check that its 
 
 **Requirements** include a licensed Unity Editor matching the project and an agent with access to it. The direct route uses Unity CLI and the project's Unity Pipeline package. A compatible MCP integration is an alternative. Visual checks require graphics.
 
+## Web 3D Art Direction
+
+Your agent checks what catches the eye first and whether a visitor can tell what to do next. [Read the skill](skills/web-3d-art-direction/SKILL.md).
+
+**Use it for** a product that disappears into its background, a camera move that covers the headline or a game that starts before players understand the controls.
+
+```text
+$web-3d-art-direction Keep the watch face readable as it rotates behind the headline on a phone.
+/web-3d-art-direction Review the first turn in this racing game. Why do I lose sight of the next gate?
+```
+
+**What you get**
+
+- A review of the opening view and a difficult moment in motion, with the real interface visible.
+- A focused correction for the most distracting problem and a comparison from the same camera angle when editing.
+- Frame times for a repeatable sequence when smoothness matters and the target device is available.
+
+**Requirements** include a browser and access to the page or game for live checks. Measuring performance on a specific device requires access to that device.
+
 ## Install
 
 Run the commands for the skills you want in your project with [the skills CLI](https://github.com/vercel-labs/skills). Add `-g` to install for your user across projects.
@@ -215,6 +235,7 @@ npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 npx skills add RagDel/agent-skills --skill skill-publisher -a codex
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a codex
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
+npx skills add RagDel/agent-skills --skill web-3d-art-direction -a codex
 ```
 
 **Claude Code**
@@ -229,6 +250,7 @@ npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
 npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a claude-code
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code
+npx skills add RagDel/agent-skills --skill web-3d-art-direction -a claude-code
 ```
 
 **By hand:** choose **Code → Download ZIP**. Copy the complete folder of each skill you want from `skills/` into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Start a fresh session and try an example above.
