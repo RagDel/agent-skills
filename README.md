@@ -1,6 +1,6 @@
 # Agent skills
 
-Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, direct 3D scenes for the web, review work and publish skills.
+Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, direct 3D scenes for the web, review work, choose skills for each project and publish your own.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
@@ -10,6 +10,7 @@ Skills for Codex and Claude Code that help you study, model in Blender, build ga
 | [Blender Asset Workflow](#blender-asset-workflow) | Builds props, edits materials and checks animation exports | `blender-asset-workflow` | `blender-asset-workflow` |
 | [Godot Gameplay Workflow](#godot-gameplay-workflow) | Integrates imported scenes, gameplay animation and navigation in Godot | `godot-gameplay-workflow` | `godot-gameplay-workflow` |
 | [HTML Reviewer](#html-reviewer) | Presents work on a local page where you compare, approve and leave notes | `html-reviewer` | `html-reviewer` |
+| [Include Skills](#include-skills) | Shows your switched-off skills and turns chosen ones on for one project | `include-skills` | `include-skills` |
 | [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
 | [Three.js Game Assets](#threejs-game-assets) | Builds procedural models and repairs imported assets in browser games | `threejs-game-assets` | `threejs-game-assets` |
 | [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
@@ -140,6 +141,40 @@ $html-reviewer Show me these three logo options side by side.
 
 **Requirements:** an agent that can edit files and run a local server. The same version works for Codex and Claude Code.
 
+## Include Skills
+
+Keep most of your skills switched off, so they don't fill the agent's context, and turn on the ones a project needs. [Read the skill](skills/include-skills/SKILL.md).
+
+**Use it for** starting a project that needs a few specialised skills, or finding one you forgot you had.
+
+```text
+$include-skills
+/include-skills Which of my skills can help with animation?
+/include-skills Add blender-asset-workflow and godot-gameplay-workflow to this project.
+```
+
+**What you get**
+
+- A numbered list of your switched-off skills with a few words about each. Reply with numbers or names.
+- The chosen skills in the current project only, for the app you are in. Your global skills and settings stay as they are.
+- In a Git project, the added files stay out of your commits. You get a warning if Git still sees them.
+
+**Requirements:** Node.js 20.12+. Install it for your user, not in a project. The same version works for Codex and Claude Code, and it starts only when you name it. It offers the skills in your user folder that you have switched off there:
+
+- Claude Code, in `~/.claude/settings.json`:
+
+  ```json
+  { "skillOverrides": { "blender-asset-workflow": "off" } }
+  ```
+
+- Codex, in `~/.codex/config.toml`, with the full path of the skill:
+
+  ```toml
+  [[skills.config]]
+  path = "/home/you/.codex/skills/blender-asset-workflow/SKILL.md"
+  enabled = false
+  ```
+
 ## Skill Publisher
 
 Your agent prepares a skill that works on your computer, so that other people can install and use it. [Read the skill](skills/skill-publisher/SKILL.md).
@@ -232,6 +267,7 @@ npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-codex -a codex
 npx skills add RagDel/agent-skills --skill blender-asset-workflow -a codex
 npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a codex
 npx skills add RagDel/agent-skills --skill html-reviewer -a codex
+npx skills add RagDel/agent-skills --skill include-skills -g -a codex
 npx skills add RagDel/agent-skills --skill skill-publisher -a codex
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a codex
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
@@ -247,6 +283,7 @@ npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-claude -a claude-
 npx skills add RagDel/agent-skills --skill blender-asset-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
+npx skills add RagDel/agent-skills --skill include-skills -g -a claude-code
 npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a claude-code
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code

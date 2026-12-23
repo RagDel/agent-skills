@@ -1,0 +1,5 @@
+interface:
+  display_name: "Include Skills"
+  short_description: "Add switched-off global skills to this project"
+policy:
+  allow_implicit_invocation: false
