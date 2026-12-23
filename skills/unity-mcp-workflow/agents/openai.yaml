@@ -1,0 +1,3 @@
+interface:
+  display_name: "Unity Editor Workflow"
+  short_description: "Edit and verify Unity projects through CLI or MCP"

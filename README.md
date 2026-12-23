@@ -1,13 +1,15 @@
 # Agent skills
 
-Custom skills for Codex and Claude Code: interactive tutors, a reviewer for inspecting an agent's work, and a publisher for sharing your own skills.
+Skills for Codex and Claude Code that help you study, create Blender assets, edit Unity projects, review work and publish skills.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
 | [Adaptive Tutor](#adaptive-tutor) | Teaches any topic in seven modes, from guided lessons to mastery checks | `adaptive-tutor-codex` | `adaptive-tutor-claude` |
 | [Adaptive Tutor Mini](#adaptive-tutor-mini) | Teaches any topic in short visual steps | `adaptive-tutor-mini-codex` | `adaptive-tutor-mini-claude` |
+| [Blender Asset Workflow](#blender-asset-workflow) | Builds props, edits materials and checks animation exports | `blender-asset-workflow` | `blender-asset-workflow` |
 | [HTML Reviewer](#html-reviewer) | Presents work on a local page where you compare, approve and leave notes | `html-reviewer` | `html-reviewer` |
 | [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
+| [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
 
 Each tutor comes in two versions that teach the same way. Each version uses its own app's interactive cards, so install the one made for your agent. In Codex, start a skill with `$` and its name. In Claude Code, use `/` and its name.
 
@@ -57,6 +59,25 @@ $adaptive-tutor-mini-codex Teach me SQL joins using a bookstore example.
 - [Codex version](skills/adaptive-tutor-mini-codex/SKILL.md): the Visualize plugin and Python 3.10+ for cards and visuals. It starts only when you name it.
 - [Claude version](skills/adaptive-tutor-mini-claude/SKILL.md): the Claude desktop app for cards and visuals. In a terminal you get text diagrams and lettered choices.
 
+## Blender Asset Workflow
+
+Your agent can build a prop to scale, change its appearance or check how it moves after export. [Read the skill](skills/blender-asset-workflow/SKILL.md).
+
+**Use it for** fitting moving parts, repairing a material or delivering a rigged prop to a game engine.
+
+```text
+$blender-asset-workflow Build a 40 cm toolbox and check that its lid clears the handle.
+/blender-asset-workflow The wire disappears after export. Check the mesh and materials in the imported copy.
+```
+
+**What you get**
+
+- Checks on dimensions, pivots and clearances at the intended viewing distance.
+- Material edits that preserve the mesh and UVs, with changed images saved separately.
+- Checks for missing fine details, animation timing and contact after export.
+
+**Requirements** include Blender and an agent that can run Blender locally or use a connected add-on. Remote generation is optional. Testing in the destination engine requires access to it.
+
 ## HTML Reviewer
 
 Your agent presents its work as an interactive page on your computer instead of a long message. [Read the skill](skills/html-reviewer/SKILL.md).
@@ -99,6 +120,25 @@ $skill-publisher Upload my meeting-notes skill to my skills repository.
 
 **Requirements:** Git and a GitHub account. The checks run as a script with Python 3.8+; without it, the agent checks by reading the files. The same version works for Codex and Claude Code.
 
+## Unity Editor Workflow
+
+Your agent locates the right Unity Editor instance, makes changes and checks what survived a save or reimport. [Read the skill](skills/unity-mcp-workflow/SKILL.md).
+
+**Use it for** editing prefab overrides, diagnosing broken asset references or checking animation events.
+
+```text
+$unity-mcp-workflow Fix the collider on this prefab instance and check that its siblings stayed unchanged.
+/unity-mcp-workflow Check why this animation event fires twice during a transition.
+```
+
+**What you get**
+
+- Project and scene checks before edits, including checks for unsaved work.
+- Direct Unity CLI commands with a reusable background Editor for nonvisual tasks.
+- Separate checks for saved changes, Play Mode behavior and visual results.
+
+**Requirements** include a licensed Unity Editor matching the project and an agent with access to it. The direct route uses Unity CLI and the project's Unity Pipeline package. A compatible MCP integration is an alternative. Visual checks require graphics.
+
 ## Install
 
 Run the commands for the skills you want in your project with [the skills CLI](https://github.com/vercel-labs/skills). Add `-g` to install for your user across projects.
@@ -108,8 +148,10 @@ Run the commands for the skills you want in your project with [the skills CLI](h
 ```sh
 npx skills add RagDel/agent-skills --skill adaptive-tutor-codex -a codex
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-codex -a codex
+npx skills add RagDel/agent-skills --skill blender-asset-workflow -a codex
 npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 npx skills add RagDel/agent-skills --skill skill-publisher -a codex
+npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
 ```
 
 **Claude Code**
@@ -117,8 +159,10 @@ npx skills add RagDel/agent-skills --skill skill-publisher -a codex
 ```sh
 npx skills add RagDel/agent-skills --skill adaptive-tutor-claude -a claude-code
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-claude -a claude-code
+npx skills add RagDel/agent-skills --skill blender-asset-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
 npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
+npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code
 ```
 
 **By hand:** choose **Code → Download ZIP**. Copy the complete folder of each skill you want from `skills/` into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Start a fresh session and try an example above.
@@ -137,3 +181,5 @@ The first release used the name `adaptive-tutor-claude` for Mini. That name now 
 ## Licence
 
 [MIT](LICENSE). You may use, change and share these skills if you keep the licence text.
+
+Blender Asset Workflow and Unity Editor Workflow adapt work by the Mr. Mak Workspace contributors. Keep the original [Blender](skills/blender-asset-workflow/LICENSE) and [Unity](skills/unity-mcp-workflow/LICENSE) MIT notices with their respective skills. Each workflow reference credits the source files.

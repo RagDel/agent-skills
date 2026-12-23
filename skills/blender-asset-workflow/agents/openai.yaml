@@ -1,0 +1,3 @@
+interface:
+  display_name: "Blender Asset Workflow"
+  short_description: "Create Blender props, materials, animation and exports"
