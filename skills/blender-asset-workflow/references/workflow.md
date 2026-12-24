@@ -21,6 +21,22 @@ For an existing open project, read its scene identity through the connection bef
 
 The official [Higgsfield MCP page](https://higgsfield.ai/mcp) publishes the generation endpoint. Its [Blender page](https://higgsfield.ai/plugins/blender) distinguishes that endpoint from `https://bridge.higgsfield.ai/mcp`, which reaches the add-on. The [community implementation](https://github.com/ahujasid/mcp-for-blender) has its own installation and execution model. Its Hyper3D Rodin integration is a model-provider option; Hyper3D and Higgsfield are different services.
 
+**Newest installed Blender (Windows, PowerShell):**
+
+```powershell
+$blender = Get-ChildItem "$env:ProgramFiles\Blender Foundation\*\blender.exe","$env:LOCALAPPDATA\Programs\Blender Foundation\*\blender.exe","${env:ProgramFiles(x86)}\Steam\steamapps\common\Blender\blender.exe" -ErrorAction SilentlyContinue | Sort-Object { [version]($_.VersionInfo.ProductVersion -replace '[^\d.].*') } | Select-Object -Last 1 -ExpandProperty FullName; $blender
+```
+
+If nothing is found, check which program opens `.blend` files, then ask the user.
+
+**Add-ons of that version** (a normal start, without factory settings). `True` means loaded; also read the output for errors:
+
+```powershell
+& $blender -b --python-expr "import bpy, addon_utils; print({a: addon_utils.check(a)[1] for a in bpy.context.preferences.addons.keys()})"
+```
+
+**Safe background run:** set `BLENDER_USER_RESOURCES` to an existing scratch folder, then `blender -b --factory-startup -P script.py -- args`. This run has none of the user's add-ons. If the script needs one, start normally: no `--factory-startup`, and no `read_factory_settings()` in the script. On 5.3.1 for Windows, both deleted the unpacked libraries of the user's add-ons when run with the user's own folder; one normal start rebuilt them.
+
 ## 3. Images or generated meshes, when useful
 
 Before sharing files or prompts with a remote service or spending credits, confirm the user has authorized the service, inputs and cost. If the service is unavailable or unapproved, work locally where possible.

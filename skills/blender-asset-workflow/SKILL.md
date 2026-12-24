@@ -9,6 +9,13 @@ Identify whether the request concerns prop design, a material edit, rig or clip 
 
 Before editing, identify the source `.blend`, scene, affected objects and Blender version through the available tools. Establish whether the connection controls the open desktop scene or a separate process; preserve unsaved work. A timed-out mutation may still be running: inspect its state before retrying or changing connections.
 
+First make two checks (commands: section 2 of the reference):
+
+1. **Newest version.** Use the newest Blender installed on this computer, unless the project names a version. Search both the system and the per-user folders; do not trust PATH or a path written down earlier. If an older one is already open, tell the user before editing in it.
+2. **Working add-ons.** Add-ons are kept per version. Check that the user's add-ons are enabled and loaded in that version. If one that the task needs is missing or fails, tell the user, and use the newest version where it works.
+
+Give background runs their own settings folder (`BLENDER_USER_RESOURCES`). Factory settings used with the user's folder can delete the libraries of their add-ons.
+
 Read only the relevant branch of [workflow.md](references/workflow.md) for:
 
 - Prop construction, scale and pivots (section 1), connection choice (1–2) or optional image/mesh generation (3). Higgsfield generation and Blender control are separate. Video generation is outside this workflow.
