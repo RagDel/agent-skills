@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # include-skills
 
-Most of the owner's global skills are switched off so that they do not fill the context. This skill turns chosen ones on for one project. The script `scripts/skills.mjs` in this folder does the work. Run it with Node from the project folder.
+Most of the owner's global skills are switched off so that they do not fill the context. This skill turns chosen ones on for one project. The script `scripts/skills.mjs` in this folder does the work. Run it with Node.
+
+The project is the folder this session belongs to, not the folder your shell is in now. The script looks it up and prints it as `Project:`. Check that line every time. If it says NOT CERTAIN and the folder is wrong, or if CAN BE ADDED holds skills that you can already use, run the command again with `--project "<the session's folder>"`. Ask the owner if you do not know that folder.
 
 If the owner already named the skills they want, go straight to step 2.
 
@@ -33,11 +35,13 @@ Run `node "<this folder>/scripts/skills.mjs" list`. To search, add a word after 
 
 ## 2. Add
 
-Run `node "<this folder>/scripts/skills.mjs" add <name> [<name> ...]`. It adds each skill only for the app you are in. Only if the owner asks for the other app, run it once more with `--only claude` or `--only codex`. Then answer in this form:
+Run `node "<this folder>/scripts/skills.mjs" add <name> [<name> ...]`. It adds each skill only for the app you are in. Only if the owner asks for the other app, run it once more with `--only claude` or `--only codex`. Then answer in this form, with the folder from the `Project:` line:
 
 > Added `music` to `<project folder name>`. If it doesn't show up, start a new session here.
 
 Always pass on every WARNING and every NOT ADDED, in plain words.
+
+If the owner says that an added skill is missing, first check that `Project:` was the session's folder. Suggest a new session only if it was.
 
 ## Limits
 

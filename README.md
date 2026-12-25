@@ -157,6 +157,7 @@ $include-skills
 
 - A numbered list of your switched-off skills with a few words about each. Reply with numbers or names.
 - The chosen skills in the current project only, for the app you are in. Your global skills and settings stay as they are.
+- The folder your session belongs to is used, even when the agent has moved to another one. You are told when it cannot be found.
 - In a Git project, the added files stay out of your commits. You get a warning if Git still sees them.
 
 **Requirements:** Node.js 20.12+. Install it for your user, not in a project. The same version works for Codex and Claude Code, and it starts only when you name it. It offers the skills in your user folder that you have switched off there:
