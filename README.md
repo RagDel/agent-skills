@@ -57,7 +57,7 @@ $adaptive-tutor-codex Teach me SQL joins in 10 minutes. Use a bookstore example.
 
 **Requirements**
 
-- [Codex version](skills/adaptive-tutor-codex/SKILL.md): the Visualize plugin and Python 3.10+ for the form and cards.
+- [Codex version](skills/adaptive-tutor-codex/SKILL.md): the Visualize plugin, which includes the `visualize` skill, and Python 3.10+ for the form and cards. Without them, setup and questions happen in the chat.
 - [Claude version](skills/adaptive-tutor-claude/SKILL.md): the Claude desktop app for the form and cards. In a terminal, setup uses Claude Code's question prompt and you answer questions in the chat.
 
 ## Adaptive Tutor Mini
@@ -80,7 +80,7 @@ $adaptive-tutor-mini-codex Teach me SQL joins using a bookstore example.
 
 **Requirements**
 
-- [Codex version](skills/adaptive-tutor-mini-codex/SKILL.md): the Visualize plugin and Python 3.10+ for cards and visuals. It starts only when you name it.
+- [Codex version](skills/adaptive-tutor-mini-codex/SKILL.md): the Visualize plugin, which includes the `visualize` skill, and Python 3.10+ for cards and visuals. Without them, you get text diagrams and questions in the chat. It starts only when you name it.
 - [Claude version](skills/adaptive-tutor-mini-claude/SKILL.md): the Claude desktop app for cards and visuals. In a terminal you get text diagrams and lettered choices.
 
 ## Blender Asset Workflow
@@ -100,7 +100,7 @@ $blender-asset-workflow Build a 40 cm toolbox and check that its lid clears the 
 - Material edits that preserve the mesh and UVs, with changed images saved separately.
 - Checks for missing fine details, animation timing and contact after export.
 
-**Requirements** include Blender and an agent that can run Blender locally or use a connected add-on. Remote generation is optional. Testing in the destination engine requires access to it.
+**Requirements** include Blender and an agent that can run Blender locally or use a connected add-on. Remote generation is optional. Testing in the destination engine requires access to it. The [3D Character Modeler](#3d-character-modeler) skill is optional: it takes over character anatomy, posing and grips, which this skill does not cover.
 
 ## Godot Gameplay Workflow
 
@@ -215,7 +215,7 @@ $threejs-game-assets Build a row of adjustable streetlights and keep each lamp s
 - Checks for shared textures, materials and animation targets.
 - Browser verification of loading, interaction and playback when available.
 
-**Requirements** include access to the Three.js project and its dependencies. Visual and performance checks need a working browser. The optional img2threejs framework is separate.
+**Requirements** include access to the Three.js project and its dependencies. Visual and performance checks need a working browser. Two optional skills are not included: [img2threejs](https://github.com/witnesstodark/mr-mak-workspace/tree/f122637a26c584ae1d3e48470d11874517913748/.agents/skills/img2threejs), for its full reconstruction process, and any visual effects skill you already have. Without them, your agent follows this skill's own steps.
 
 ## Unity Editor Workflow
 

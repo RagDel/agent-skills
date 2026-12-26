@@ -29,11 +29,12 @@ $skill-name A realistic request, as a user would type it.
 
 - The results or features that matter most, three or four at most.
 
-**Requirements:** apps, plugins, language versions or accounts. Say what still works without them.
+**Requirements:** apps, plugins, other skills, language versions or accounts. Say what still works without them.
 ````
 
 - Show `$` for Codex and `/` for Claude Code. Say once, near the top, which is which.
 - For two versions, use one block and list both names. State the requirements for each.
+- Search the skill's files for other skills that they name or rely on. For each one, state whether it is required or optional, where to get it, and what happens without it. Link to its block if it is in the same repository. If there are none, do not mention skills.
 - Link to each SKILL.md for readers who want the full instructions.
 - Promise only what the files do today. Leave out praise.
 - Add a screenshot only if it is real, current and free of private information.

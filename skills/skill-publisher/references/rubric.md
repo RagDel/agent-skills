@@ -22,7 +22,7 @@ Read the actual files for this, not your memory of them.
 | **Does it work for a stranger?** | It does not rely on the user's folders, accounts, other skills or habits, or it says what to do without them. Personal taste is labelled as a default that can be changed. |
 | **Are the instructions lean?** | Each one changes what the agent does. Long detail sits in reference files, and SKILL.md says when to read each one. |
 | **Does it work without the extras?** | It says what to do when a tool, plugin or app feature is missing. |
-| **Are requirements stated?** | Apps, plugins, language versions and accounts are in the README block. |
+| **Are requirements stated?** | Apps, plugins, other skills, language versions and accounts are in the README block. |
 | **Is the licence complete?** | The file holds the full licence text, not only its name, or the user chose to publish without one. |
 | **Is the README block honest?** | Every example prompt and promised feature matches the files as they are now. |
 
