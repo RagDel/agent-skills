@@ -33,7 +33,9 @@ If a secret was committed but not pushed, remove it from the branch's history as
 
 ## Create a repository
 
-Ask for the name, and whether it should be public or private. Strangers can only install from a public repository, while a private one works for people the user invites on GitHub. It is the user's decision. Create it as private if they are unsure; it can be opened later.
+Ask for the name. If the user's own rules say whether new repositories are public or private, follow them without asking. Otherwise ask: strangers can only install from a public repository, while a private one works for people the user invites on GitHub. Create it as private if they are unsure; it can be opened later.
+
+Before you make a repository public, do the history check described below, tell the user what becomes visible, and wait for a clear yes to exactly that.
 
 Use this layout, unless the user has another:
 
