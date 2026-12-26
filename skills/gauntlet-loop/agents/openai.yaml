@@ -1,0 +1,6 @@
+interface:
+  display_name: "Gauntlet Loop"
+  short_description: "Improve work until a blind critic prefers it"
+  default_prompt: "Use $gauntlet-loop to improve this until a blind critic prefers it to a reference I choose."
+policy:
+  allow_implicit_invocation: false

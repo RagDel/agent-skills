@@ -1,0 +1,24 @@
+// Owner: page. Key C (on a touch screen its own button): for ten seconds a clear sheet shows how everything is controlled. A key that is pressed lights up on it.
+// NEUTRAL drawings: they use the classes of the icons (halo, rim) and these: faint (weaker line), disc (a filled face), glow (the used part), lit (the key is down). Redraw them with the lines of your icons.
+import { both } from './icons.js';
+const TIME = 10000;
+const draw = (w, h, art) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><g class="art">${art}</g></svg>`;
+const cap = (x, y, t, code, w = 30) => `<g class="cap" data-code="${code}"><rect class="halo" x="${x}" y="${y}" width="${w}" height="30" rx="7"/><rect class="disc rim" x="${x}" y="${y}" width="${w}" height="30" rx="7"/><text x="${x + w / 2}" y="${y + 20.5}">${t}</text></g>`;
+/** A mouse, the used part filled. */
+const mouse = (part, more = '') => `<rect class="halo" x="25" y="6" width="38" height="58" rx="19"/><rect class="disc rim" x="25" y="6" width="38" height="58" rx="19"/>${part === 'left' ? '<path class="glow" d="M42.500 9V29H28V25A16 16 0 0 1 42.500 9Z"/>' : part === 'right' ? '<path class="glow" d="M45.500 9V29H60V25A16 16 0 0 0 45.500 9Z"/>' : ''}<path class="rim faint" d="M25 31H63M44 6V31"/>${part === 'wheel' ? '<rect class="glow" x="40" y="13" width="8" height="14" rx="4"/>' : ''}${more}`;
+const finger = (x, y) => `<circle class="halo" cx="${x}" cy="${y}" r="11"/><circle class="disc rim" cx="${x}" cy="${y}" r="11"/>`, sides = both('M14 29L8 35L14 41') + both('M74 29L80 35L74 41'), round = '<circle class="disc rim" cx="44" cy="35" r="27"/>', item = (art, name, more = '') => `<div class="way">${art}<p>${name}${more ? `<small>${more}</small>` : ''}</p></div>`;
+/** has: { world, film, music, sounds }: only what this scene has is shown. */
+const desk = (has) => [[
+  ...(has.world ? [item(draw(102, 70, cap(35, 3, 'W', 'KeyW ArrowUp') + cap(1, 37, 'A', 'KeyA ArrowLeft') + cap(35, 37, 'S', 'KeyS ArrowDown') + cap(69, 37, 'D', 'KeyD ArrowRight')), 'Fly', 'or arrow keys'), item(draw(76, 70, both('M10 17L16 23L22 17') + both('M54 23L60 17L66 23') + cap(1, 37, 'Q', 'KeyQ') + cap(45, 37, 'E', 'KeyE')), 'Down, up')] : []),
+  item(draw(88, 70, mouse('left') + sides), 'Turn', has.world ? 'drag' : 'drag, or arrow keys'), item(draw(88, 70, mouse('right') + sides), 'Move', 'right-drag'), item(draw(88, 70, mouse('wheel') + both('M74 17L79 12L84 17M74 53L79 58L84 53')), 'Zoom', 'scroll'), item(draw(88, 70, mouse('left')), 'Touch a thing', has.world ? 'click, twice to fly there' : 'click, twice to come closer')],
+[['V', 'KeyV', 'Show what can be clicked'], has.film && ['P', 'KeyP', 'Play the film'], ['R', 'KeyR', 'First view'], has.music && ['M', 'KeyM', 'Music'], has.sounds && (has.world ? ['N', 'KeyN', 'Sounds'] : ['S', 'KeyS', 'Sounds']), ['C', 'KeyC', 'Controls']].filter(Boolean).map(([t, c, n]) => item(draw(32, 32, cap(1, 1, t, c)), n)).concat(has.world ? item(draw(98, 32, cap(1, 1, 'Shift', 'ShiftLeft ShiftRight', 54) + both('M72 11L67 16L72 21M88 11L93 16L88 21')), 'Turn with arrows') : [])];
+const hand = (has) => [[
+  ...(has.world ? [item(draw(88, 70, round + finger(52, 27)), 'Fly', 'left pad'), item(draw(88, 70, round + both('M39 7L44 2L49 7M39 63L44 68L49 63M16 30L11 35L16 40M72 30L77 35L72 40') + finger(44, 35)), 'Up, down, turn', 'right pad')] : []),
+  item(draw(88, 70, finger(44, 35) + sides), 'Turn', 'one finger'), item(draw(88, 70, finger(30, 46) + finger(58, 24) + both('M17 50V59H26M62 11H71V20')), 'Move, zoom', 'two fingers'), item(draw(88, 70, '<circle class="rim faint" cx="44" cy="35" r="20"/>' + finger(44, 35)), 'Touch a thing', has.world ? 'tap, twice to fly there' : 'tap, twice to come closer')], []];
+export function createKeys(has, touch) {
+  const el = document.createElement('div'); el.id = 'keys'; el.setAttribute('role', 'status'); document.body.append(el); let timer = 0, kind = null;
+  const hide = () => { clearTimeout(timer); el.classList.remove('shown'); }, on = () => el.classList.contains('shown');
+  const light = (code, lit) => { for (const c of el.querySelectorAll('.cap')) if (c.dataset.code.split(' ').includes(code)) c.classList.toggle('lit', lit); };
+  addEventListener('keydown', (e) => light(e.code, true)); addEventListener('keyup', (e) => light(e.code, false)); addEventListener('blur', () => { for (const c of el.querySelectorAll('.lit')) c.classList.remove('lit'); });
+  return { on, hide, toggle() { if (on()) return hide(); const t = touch(); if (kind !== t) { kind = t; const [a, b] = t ? hand(has) : desk(has); el.classList.toggle('touch', t); el.innerHTML = `<div class="ways">${a.join('')}</div>${b.length ? `<div class="ways small">${b.join('')}</div>` : ''}`; } el.classList.add('shown'); clearTimeout(timer); timer = setTimeout(hide, TIME); } };
+}

@@ -1,0 +1,104 @@
+/* Owner: page. The scene fills the window. NEUTRAL: take colours, line and typeface from the image. */
+:root{--night:#101014;--ink:#101014;--line:#d8d8d8;--shine:#fff;--text:#eee;--mark:#7fdcff;--mark-core:#fff;--edge:max(14px,env(safe-area-inset-bottom));--font:system-ui,sans-serif}
+html,body{margin:0;height:100%;background:var(--night);overflow:hidden;overscroll-behavior:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#scene{cursor:var(--cursor-idle,grab)}
+#scene[data-cursor=point]{cursor:var(--cursor-point,pointer)}
+#scene[data-cursor=turn]{cursor:var(--cursor-turn,grabbing)}
+#scene[data-cursor=pan]{cursor:var(--cursor-pan,move)}
+#scene[data-cursor=zoom]{cursor:var(--cursor-zoom,ns-resize)}
+.bare #veil,.bare #page,.bare #marks,.bare #keys{display:none}
+#scene[data-cursor=none]{cursor:none}
+#marks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+
+/* While the scene is being built: the logo. */
+#veil{position:fixed;inset:0;display:grid;place-items:center;background:var(--night);pointer-events:none;transition:opacity 1.1s ease .15s,visibility 0s 1.3s}
+[data-ready] #veil{opacity:0;visibility:hidden}
+.still #veil{transition:none}
+#mark{animation:breathe 2.6s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.55}to{opacity:1}}
+#boot{position:fixed;inset:auto 0 22%;margin:0 auto;max-width:30ch;padding:0 20px;text-align:center;font:18px/1.45 var(--font);color:var(--text)}
+
+#page{transition:opacity .5s ease;position:fixed;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 max(14px,env(safe-area-inset-right)) var(--edge) max(20px,env(safe-area-inset-left));pointer-events:none;font-family:var(--font)}
+#hint{margin:0 0 11px;max-width:46ch;font-size:17px;line-height:1.35;text-wrap:balance;color:var(--text);opacity:0;transition:opacity .8s ease;text-shadow:0 0 2px var(--ink),0 1px 3px var(--ink),0 0 12px var(--ink),0 0 24px var(--ink)}
+#hint.shown{opacity:1}
+#tools{display:flex;gap:4px;margin-left:auto;transition:opacity 1.2s ease}
+#tools.calm{opacity:.62}
+#tools:hover,#tools:focus-within{opacity:1;transition-duration:.2s}
+#tools button{position:relative;width:52px;height:52px;margin:0;padding:4px;border:0;background:none;color:inherit;cursor:var(--cursor-point,pointer);pointer-events:auto;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#tools button:focus{outline:none}
+#tools button:focus-visible{outline:2px solid var(--shine);outline-offset:0;box-shadow:0 0 0 5px var(--ink)}
+#tools svg{display:block;width:44px;height:44px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.halo{stroke:var(--ink);stroke-width:6.5;opacity:.92}
+.rim{stroke:var(--line);stroke-width:1.7}
+.cut{stroke:var(--shine);stroke-width:.9}
+.nib{stroke:var(--ink);stroke-width:.9}
+.art{transition:opacity .25s ease}
+#tools button:hover .rim{stroke:var(--shine)}
+#tools button:active .art{opacity:.75}
+/* Not sounding yet: dim. Switched off: dimmer, and struck through. */
+[data-look="waiting"] .art{opacity:.68}
+[data-look="off"] .art{opacity:.42}
+.slash path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .28s cubic-bezier(.5,0,.2,1)}
+.slash .under{stroke:var(--ink);stroke-width:7}
+.slash .over{stroke:var(--text);stroke-width:2.2}
+[data-look="off"] .slash path{stroke-dashoffset:0}
+/* The volume sliders: upright over their button, hidden until it is clicked. --at is the position in percent. */
+.knob{position:relative;display:flex}
+.knob[hidden]{display:none}
+.slide{position:absolute;left:50%;bottom:100%;width:44px;height:148px;margin-left:-22px;box-sizing:border-box;padding:10px 0;border-radius:22px;background:color-mix(in srgb,var(--ink) 72%,transparent);pointer-events:auto;transform-origin:50% 100%;transition:opacity .2s ease,transform .2s ease,visibility 0s .2s;opacity:0;visibility:hidden;transform:translateY(6px)}
+.open .slide{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease}
+.slide input{-webkit-appearance:none;appearance:none;display:block;writing-mode:vertical-lr;direction:rtl;width:44px;height:128px;margin:0;background:none;cursor:var(--cursor-point,pointer);touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+.slide input::-webkit-slider-runnable-track{width:4px;height:100%;border-radius:2px;background:linear-gradient(to top,var(--shine) var(--at),color-mix(in srgb,var(--line) 38%,transparent) var(--at))}
+.slide input::-moz-range-track{width:4px;height:100%;border-radius:2px;background:linear-gradient(to top,var(--shine) var(--at),color-mix(in srgb,var(--line) 38%,transparent) var(--at))}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-left:-7px;border:0;border-radius:50%;background:var(--shine)}
+.slide input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--shine)}
+.slide input:focus-visible{outline:2px solid var(--shine);outline-offset:4px;border-radius:14px}
+.open .tip{display:none}
+#first{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+#first.shown{opacity:1;visibility:visible;transition:opacity .5s ease}
+.tip{position:absolute;right:2px;bottom:100%;margin-bottom:4px;padding:3px 9px 4px;white-space:nowrap;font:15px/1.35 var(--font);color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:3px;opacity:0;visibility:hidden;transition:opacity .15s ease;pointer-events:none}
+.tip kbd{font:inherit;color:var(--shine);margin-left:.5em}
+button:focus-visible .tip{opacity:1;visibility:visible}
+@media (hover:hover){button:hover .tip{opacity:1;visibility:visible;transition-delay:.35s}}
+@media (max-width:560px){#page{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}#hint{font-size:16px;max-width:19ch;margin-bottom:5px}#tools{gap:0}#tools button{width:48px;height:48px}#tools svg{width:40px;height:40px}#first{position:absolute!important;right:max(8px,env(safe-area-inset-right));bottom:calc(var(--edge) + 50px)}.sliding #first{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#veil *,#hint,#tools,#first,.slide,.art,.slash path{animation:none!important;transition:none!important}}
+@media (forced-colors:active){#tools button{border:1px solid ButtonText}}
+/* While the film plays, only the picture is there. */
+#page.playing{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+#tools button[hidden]{display:none}
+#help{display:none}
+.touch #help{display:block}
+/* Parts of the drawings on the sheet and the pads. */
+.disc{fill:color-mix(in srgb,var(--ink) 34%,transparent)}
+.faint{opacity:.6}
+.glow{fill:var(--line);opacity:.8}
+/* An open world on touch screens: two pads for the thumbs, a faint ring until they are touched. The hint moves to the top, the way back into the row of buttons. */
+.pad{position:fixed;width:132px;height:132px;display:none;opacity:.42;transition:opacity .5s ease,translate .25s ease;pointer-events:none}
+.pad svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pad .stick{transition:transform .18s ease-out}
+.pad.held{opacity:.95;transition:opacity .1s ease,translate 0s}
+.pad.held .stick{transition:none}
+.touch .pad{display:block}
+#pad-go{left:max(8px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
+#pad-lift{right:max(6px,env(safe-area-inset-right));bottom:calc(var(--edge) + 54px)}
+#tools.sliding ~ #pad-lift{opacity:0}
+.world.touch #hint{position:fixed;top:max(16px,env(safe-area-inset-top));left:20px;right:20px;margin:0 auto;max-width:34ch;text-align:center}
+.world.touch #tools #first{position:relative!important;right:auto;bottom:auto}
+/* The sheet with all controls (key C). */
+#keys{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:20px 28px 16px;border-radius:22px;background:color-mix(in srgb,var(--ink) 66%,transparent);font-family:var(--font);color:var(--text);pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .45s ease,transform .45s ease,visibility 0s .45s}
+#keys.shown{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s ease,transform .35s ease}
+.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px}
+.ways.small{margin-top:16px;gap:8px 22px}
+.way{display:flex;flex-direction:column;align-items:center;gap:7px}
+.small .way{flex-direction:row;gap:9px}
+.way p{margin:0;font-size:16px;line-height:1.3;text-align:center;text-shadow:0 0 4px var(--ink),0 0 10px var(--ink)}
+.way small{display:block;font-size:14px;color:var(--line)}
+#keys svg{display:block;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#keys .halo{stroke-width:4.4;opacity:.6}#keys .rim{stroke-width:1.5}
+#keys text{fill:var(--shine);font:400 16px var(--font);text-anchor:middle}
+.cap.lit .disc{fill:var(--line)}.cap.lit text{fill:var(--ink)!important}
+#keys.touch{bottom:auto;top:max(12px,env(safe-area-inset-top));padding:16px 14px 14px}
+#keys.touch .ways{gap:12px 14px}
+@media (max-height:460px){#keys.touch .way svg{height:52px;width:auto}}
+@media (prefers-reduced-motion:reduce){.pad,.pad .stick,#keys,#page{transition:none!important}}

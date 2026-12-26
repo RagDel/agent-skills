@@ -1,6 +1,6 @@
 # Agent skills
 
-Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, direct 3D scenes for the web, review work, choose skills for each project and publish your own.
+Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, turn an image into an interactive 3D diorama, direct 3D scenes for the web, review work, choose skills for each project and publish your own.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
@@ -8,6 +8,10 @@ Skills for Codex and Claude Code that help you study, model in Blender, build ga
 | [Adaptive Tutor](#adaptive-tutor) | Teaches any topic in seven modes, from guided lessons to mastery checks | `adaptive-tutor-codex` | `adaptive-tutor-claude` |
 | [Adaptive Tutor Mini](#adaptive-tutor-mini) | Teaches any topic in short visual steps | `adaptive-tutor-mini-codex` | `adaptive-tutor-mini-claude` |
 | [Blender Asset Workflow](#blender-asset-workflow) | Builds props, edits materials and checks animation exports | `blender-asset-workflow` | `blender-asset-workflow` |
+| [Game Sound Effects](#game-sound-effects) | Creates, edits and integrates game sound effects and ambience | `game-sound-effects` | `game-sound-effects` |
+| [Game VFX](#game-vfx) | Designs, builds and reviews particles, trails, impacts and effect shaders | `game-vfx` | `game-vfx` |
+| [Gauntlet Diorama](#gauntlet-diorama) | Turns one image into an interactive 3D diorama or open world for the browser | `gauntlet-diorama` | `gauntlet-diorama` |
+| [Gauntlet Loop](#gauntlet-loop) | Improves work until a blind critic prefers it to a real reference | `gauntlet-loop` | `gauntlet-loop` |
 | [Godot Gameplay Workflow](#godot-gameplay-workflow) | Integrates imported scenes, gameplay animation and navigation in Godot | `godot-gameplay-workflow` | `godot-gameplay-workflow` |
 | [HTML Reviewer](#html-reviewer) | Presents work on a local page where you compare, approve and leave notes | `html-reviewer` | `html-reviewer` |
 | [Include Skills](#include-skills) | Shows your switched-off skills and turns chosen ones on for one project | `include-skills` | `include-skills` |
@@ -101,6 +105,121 @@ $blender-asset-workflow Build a 40 cm toolbox and check that its lid clears the 
 - Checks for missing fine details, animation timing and contact after export.
 
 **Requirements** include Blender and an agent that can run Blender locally or use a connected add-on. Remote generation is optional. Testing in the destination engine requires access to it. The [3D Character Modeler](#3d-character-modeler) skill is optional: it takes over character anatomy, posing and grips, which this skill does not cover.
+
+## Game Sound Effects
+
+Your agent makes or edits a sound, keeps its editable source and connects it to the right moment in the game. [Read the skill](skills/game-sound-effects/SKILL.md).
+
+**Use it for** footsteps, impacts and interface sounds, a seamless ambience loop, or a hit sound that plays when the attack missed.
+
+```text
+$game-sound-effects Make a short coin pickup sound and keep the settings, so I can adjust it later.
+/game-sound-effects Find out why the impact sound plays when the sword misses.
+```
+
+**What you get**
+
+- A choice between synthesis, recordings, sound libraries and sound generators that fits your tools and budget.
+- Checks for clipping, cut-off endings and loop seams.
+- Playback rules for Godot and Unity: variation, voice limits, pause, mute and cleanup.
+- A clear note when nobody has listened to a sound yet.
+
+**Requirements:** an agent that can edit files, plus a sound tool that fits the job, such as Audacity or a script. Connecting sounds to a game needs access to its project. If you want to use a paid generator such as ElevenLabs, you need your own account. A skill or connector for that generator is optional and not included. Without one, your agent reads the provider's documentation. Music and voices are outside this skill.
+
+## Game VFX
+
+Your agent designs an effect layer by layer, builds it in your engine and makes sure it stops and cleans up properly. [Read the skill](skills/game-vfx/SKILL.md).
+
+**Use it for** hit sparks and explosions, a trail that streaks across the map after a teleport, or a glow that overwrites the team color.
+
+```text
+$game-vfx Design a frost impact in three layers that stays readable in a crowded fight.
+/game-vfx The projectile trail draws a line across the map when the projectile is reused. Fix it.
+```
+
+**What you get**
+
+- A purpose, shape, timing and intensity for each layer.
+- Guidance for Godot, Unity and Three.js, including particle bounds, pooling and freeing memory.
+- Checks at the real game camera, with many effects on screen and for strong flashing.
+
+**Requirements:** a brief or reference for design work, and access to the project and its engine for building and testing. Two kinds of skill are optional and not included: one that generates images, for painted textures and concepts, and one for pixel art, for pixel flipbooks. Without them, your agent makes textures in code or asks you for images, and sets the pixel grid and palette itself.
+
+## Gauntlet Diorama
+
+Give your agent one image. It builds that image as a 3D scene you can turn, touch and listen to, and improves it with the [Gauntlet Loop](#gauntlet-loop). [Read the skill](skills/gauntlet-diorama/SKILL.md).
+
+**Use it for** bringing an illustration, a piece of concept art or a photo to life in the browser.
+
+```text
+$gauntlet-diorama quick
+/gauntlet-diorama cinematic Let the lantern flicker when I touch it.
+```
+
+Attach the image to the same message. The agent then asks one question, and any answer starts the run. You can then leave, but every permission question stops the run until you answer, so first switch your app to a mode that asks less. These words change what you get:
+
+| Word | What it adds |
+| --- | --- |
+| `quick` | One round with the critic for each criterion instead of up to three |
+| `drive` | A second file that opens in the preview of Google Drive |
+| `world` | An open world to fly through, instead of a diorama seen from outside |
+| `cinematic` | A camera flight through the finished scene |
+| `go` | Starts at once, without the question |
+
+**What you get**
+
+- One HTML file that works offline, and a desktop shortcut with its own logo.
+- Things that move and react to a click, with sounds and music made for the image.
+- Controls for mouse, keyboard and touch screens.
+- An honest report on what the critics preferred, what is weak and what nobody has tested. The agent cannot hear, so you judge the sound.
+
+**Requirements**
+
+- Node.js 20.12+ with npm, Python 3.9+, and Chrome or Edge.
+- Internet during setup. It installs Three.js and Playwright into the new project folder, and three Python packages if they are missing. That folder is made inside the current one, or in `Dioramas` in your home folder if the current one doesn't suit.
+- In Claude Code, an image pasted without a file path is read from the record of that session on your computer.
+- An agent that can see images, run commands and start subagents.
+- A graphics card that can show the scene at 60 frames per second.
+- Time and usage: a run takes hours, starts many subagents and uses a lot of tokens.
+
+It has only been run on Windows, in Claude Code. The instructions cover Codex too, but no full run has been tested there. On macOS and Linux, the desktop shortcut is untested.
+
+**Other skills** are all optional. Setup looks for all of them except `frontend-design` and says where to get the missing ones:
+
+| Skill | What it is for | Without it |
+| --- | --- | --- |
+| [Gauntlet Loop](#gauntlet-loop) | The rounds of building and judging | A copy inside this skill is used |
+| [Three.js Game Assets](#threejs-game-assets), [Web 3D Art Direction](#web-3d-art-direction), [Game VFX](#game-vfx), [Game Sound Effects](#game-sound-effects) | Advice for the builders | They work without that advice |
+| [logo-design](https://github.com/kaankiziltug/logo-design-skill), by another author | The logo | The agent designs one by itself |
+| `frontend-design`, an official Claude plugin | The buttons and the page | The agent designs them by itself |
+| [Blender Asset Workflow](#blender-asset-workflow), [3D Character Modeler](#3d-character-modeler) | A realistic person or animal as the main figure, if you have Blender | Every model is made in code |
+
+To install it with the skills from this repository that it uses most, for Claude Code or, with `-a codex`, for Codex:
+
+```sh
+npx skills add RagDel/agent-skills --skill gauntlet-diorama gauntlet-loop threejs-game-assets web-3d-art-direction game-vfx game-sound-effects -a claude-code
+```
+
+## Gauntlet Loop
+
+Your agent splits a goal into pieces. Builders improve each piece until a fresh critic, who doesn't know which version is yours, prefers it to a real reference. It is based on Matt Shumer's [Gauntlet Loop](https://somethingbig.ai/gauntlet-loop) method. [Read the skill](skills/gauntlet-loop/SKILL.md).
+
+**Use it for** work where "good enough" isn't: a landing page, a chapter, an illustration or a set of icons that should beat an example you admire.
+
+```text
+$gauntlet-loop Improve this landing page until it beats the reference I attached.
+/gauntlet-loop Rewrite the introduction of report.md. Suggest a reference to beat.
+```
+
+**What you get**
+
+- Fixed criteria, a real reference and a limit on rounds, shown to you before any building starts.
+- Two wins in a row, with the labels swapped, before a judged criterion passes. Anything that can be measured is tested directly.
+- A final status for every criterion: pass, unmet, inconclusive, blocked or unfinished.
+
+**Requirements:** an agent that can start subagents. A run starts many of them and uses a lot of tokens. It starts only when you name it. The same version works for Codex and Claude Code, but no full run has been tested in Codex.
+
+In Claude Code you can give the critic its own agent, which can only read files and doesn't see your `CLAUDE.md`. Copy [gauntlet-critic.md](skills/gauntlet-loop/references/gauntlet-critic.md) to `~/.claude/agents/` and start a new session. Without it, and always in Codex, a general helper gets the same instructions. In both cases the critic is told to look only at the two versions but isn't locked to them, and the report says so.
 
 ## Godot Gameplay Workflow
 
@@ -215,7 +334,7 @@ $threejs-game-assets Build a row of adjustable streetlights and keep each lamp s
 - Checks for shared textures, materials and animation targets.
 - Browser verification of loading, interaction and playback when available.
 
-**Requirements** include access to the Three.js project and its dependencies. Visual and performance checks need a working browser. Two optional skills are not included: [img2threejs](https://github.com/witnesstodark/mr-mak-workspace/tree/f122637a26c584ae1d3e48470d11874517913748/.agents/skills/img2threejs), for its full reconstruction process, and any visual effects skill you already have. Without them, your agent follows this skill's own steps.
+**Requirements** include access to the Three.js project and its dependencies. Visual and performance checks need a working browser. Two other skills are optional: [Game VFX](#game-vfx), for particles and trails, and [img2threejs](https://github.com/witnesstodark/mr-mak-workspace/tree/f122637a26c584ae1d3e48470d11874517913748/.agents/skills/img2threejs), for its full reconstruction process, which is not in this repository. Without them, your agent follows this skill's own steps.
 
 ## Unity Editor Workflow
 
@@ -266,6 +385,10 @@ npx skills add RagDel/agent-skills --skill 3d-character-modeler -a codex
 npx skills add RagDel/agent-skills --skill adaptive-tutor-codex -a codex
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-codex -a codex
 npx skills add RagDel/agent-skills --skill blender-asset-workflow -a codex
+npx skills add RagDel/agent-skills --skill game-sound-effects -a codex
+npx skills add RagDel/agent-skills --skill game-vfx -a codex
+npx skills add RagDel/agent-skills --skill gauntlet-diorama -a codex
+npx skills add RagDel/agent-skills --skill gauntlet-loop -a codex
 npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a codex
 npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 npx skills add RagDel/agent-skills --skill include-skills -g -a codex
@@ -282,6 +405,10 @@ npx skills add RagDel/agent-skills --skill 3d-character-modeler -a claude-code
 npx skills add RagDel/agent-skills --skill adaptive-tutor-claude -a claude-code
 npx skills add RagDel/agent-skills --skill adaptive-tutor-mini-claude -a claude-code
 npx skills add RagDel/agent-skills --skill blender-asset-workflow -a claude-code
+npx skills add RagDel/agent-skills --skill game-sound-effects -a claude-code
+npx skills add RagDel/agent-skills --skill game-vfx -a claude-code
+npx skills add RagDel/agent-skills --skill gauntlet-diorama -a claude-code
+npx skills add RagDel/agent-skills --skill gauntlet-loop -a claude-code
 npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
 npx skills add RagDel/agent-skills --skill include-skills -g -a claude-code
@@ -308,4 +435,4 @@ The first release used the name `adaptive-tutor-claude` for Mini. That name now 
 
 Original work in this repository uses the [MIT licence](LICENSE). Keep the applicable licence texts and notices when sharing a skill.
 
-The [Blender](skills/blender-asset-workflow/LICENSE), [Godot](skills/godot-gameplay-workflow/LICENSE), [Three.js](skills/threejs-game-assets/LICENSE) and [Unity](skills/unity-mcp-workflow/LICENSE) workflows include MIT notices from the Mr. Mak Workspace contributors. Three.js Game Assets also includes material adapted from img2threejs. Keep its [Apache 2.0 licence](skills/threejs-game-assets/LICENSE-APACHE-2.0) and [attribution and changes](skills/threejs-game-assets/NOTICE.md) with the skill.
+The [Blender](skills/blender-asset-workflow/LICENSE), [Game Sound Effects](skills/game-sound-effects/LICENSE), [Game VFX](skills/game-vfx/LICENSE), [Godot](skills/godot-gameplay-workflow/LICENSE), [Three.js](skills/threejs-game-assets/LICENSE) and [Unity](skills/unity-mcp-workflow/LICENSE) skills include MIT notices from the Mr. Mak Workspace contributors. Three.js Game Assets also includes material adapted from img2threejs. Keep its [Apache 2.0 licence](skills/threejs-game-assets/LICENSE-APACHE-2.0) and [attribution and changes](skills/threejs-game-assets/NOTICE.md) with the skill.

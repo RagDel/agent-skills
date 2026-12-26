@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>__TITLE__</title>
+<link rel="icon" type="image/svg+xml" href="./logo.svg"><link rel="stylesheet" href="./page/page.css">
+<script>(function (d) { var q = new URLSearchParams(location.search); if (q.get('ui') === '0') d.classList.add('bare'); if (q.has('t')) d.classList.add('still');
+  function early() { if (!d.dataset.ready) bootFailed(); } addEventListener('error', early); addEventListener('unhandledrejection', early); })(document.documentElement);</script>
+<script>function bootFailed() { var n = document.getElementById('boot'); if (n) { n.hidden = false; n.textContent = location.protocol === 'file:' ? 'Please open this with “Start diorama”.' : 'The scene could not load. Please reload the page.'; } }</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}</script></head>
+<body><canvas id="scene" aria-label="Interactive 3D diorama. Drag to turn it, drag with the right button or two fingers to move the view, scroll or pinch to come closer, click or tap things to touch them."></canvas>
+<div id="veil" aria-hidden="true"><img id="mark" src="./logo.svg" alt="" width="128" height="128"></div>
+<p id="boot" role="status" hidden></p>
+<script type="module" src="./main.js" onerror="bootFailed()"></script></body></html>

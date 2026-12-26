@@ -1,0 +1,15 @@
+// Motion check. 1) steps frozen time in 1/30 s and looks for sudden jumps in the picture, 2) checks that every region moves, 3) lists the events of a live run.
+// Regions come from tools/checks.json: { "regions": { "name": [left, top, right, bottom] } }, as parts of the opening picture, 0 to 1. Usage: node tools/motion-test.mjs [chrome|msedge] [--root=app]
+import fs from 'node:fs'; import path from 'node:path'; import { ENV, ROOT, check, done, launch, ready, serve } from './env.mjs';
+const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/checks.json'), 'utf8')).regions, k = 752 / Math.max(...ENV.size), s = await serve(), b = await launch(), errors = [];
+const open = async (q) => { const p = await b.newPage({ viewport: { width: Math.round(ENV.size[0] * k), height: Math.round(ENV.size[1] * k) } }); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(s.url + q); await ready(p, 3); return p; };
+const live = open('?dpr=1').then(async (p) => { await p.waitForTimeout(25000); return p.evaluate(() => { const n = {}; for (const [k] of window.__diorama.log) n[k] = (n[k] ?? 0) + 1; return n; }); }), p = await open('?ui=0&t=2&dpr=1');
+const r = await p.evaluate(async (R) => {
+  const d = window.__diorama, src = document.getElementById('scene'), c = Object.assign(document.createElement('canvas'), { width: src.width, height: src.height }), g = c.getContext('2d', { willReadFrequently: true }), W = c.width, H = c.height;
+  const shot = async (t) => { d.ctx.t = t; const f = d.frames; while (d.frames < f + 2) await new Promise(requestAnimationFrame); g.drawImage(src, 0, 0); return g.getImageData(0, 0, W, H).data; };
+  const diff = (a, z, [x0, y0, x1, y1] = [0, 0, 1, 1]) => { let n = 0, k = 0; for (let y = y0 * H | 0; y < (y1 * H | 0); y += 2) for (let x = x0 * W | 0; x < (x1 * W | 0); x += 2) { const i = 4 * (y * W + x); n += Math.abs(a[i] - z[i]) + Math.abs(a[i + 1] - z[i + 1]) + Math.abs(a[i + 2] - z[i + 2]); k += 3; } return n / k; };
+  const jumps = [], med = []; for (const t0 of [0, 7, 19, 41, 83]) { const D = []; let a = await shot(t0); for (let i = 1; i <= 90; i++) { const z = await shot(t0 + i / 30); D.push(diff(a, z)); a = z; } const m = [...D].sort((x, y) => x - y)[45]; med.push(+m.toFixed(3)); D.forEach((v, i) => { const near = Math.max(D[i - 1] ?? 0, D[i + 1] ?? 0, m, 0.02); if (v > 2.2 * near) jumps.push([+(t0 + (i + 1) / 30).toFixed(2), +v.toFixed(2), +near.toFixed(2)]); }); }
+  const S = []; for (const t of [3, 11, 23, 47, 90]) S.push(await shot(t)); const moves = {}; for (const k in R) moves[k] = +Math.min(...S.slice(1).map((z, i) => diff(S[i], z, R[k]))).toFixed(2); return { change: med, jumps, moves };
+}, R);
+check('no sudden jumps', !r.jumps.length, r.jumps.length ? { 'seconds, change, change beside it': r.jumps } : { 'typical change per step': r.change }); check('regions are named in tools/checks.json', Object.keys(R).length > 0); for (const [n, v] of Object.entries(r.moves)) check(`moves: ${n}`, v >= 0.15, String(v));
+console.log('     events in 25 s', JSON.stringify(await live)); check('no errors', !errors.length, errors.join(' | ')); await b.close(); s.close(); done();

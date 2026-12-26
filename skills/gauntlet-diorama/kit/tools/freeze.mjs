@@ -1,0 +1,6 @@
+// Freezes a revision: copies app/ to gauntlet/run/revisions/<name>/app and takes its pictures (opening view at the image's size, and the scene from all around on one sheet). Usage: node tools/freeze.mjs <name, such as r1>
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { ROOT, words } from './env.mjs';
+const [name] = words, run = path.join(ROOT, 'gauntlet/run'), rev = path.join(run, 'revisions', name, 'app'), out = path.join(run, 'captures', name); if (fs.existsSync(rev)) throw new Error(`${name} is there already: a frozen revision is never changed`);
+fs.cpSync(path.join(ROOT, 'app'), rev, { recursive: true }); const shot = (...a) => execFileSync(process.execPath, [path.join(ROOT, 'tools/shot.mjs'), out, ...a, '--root=' + rev], { stdio: 'inherit' });
+try { shot('front'); shot('a45,a90,a135,a180,a225,a270,a315,top,low', '--size=800x800', '--sheet=around'); } catch { fs.rmSync(path.dirname(rev), { recursive: true, force: true }); fs.rmSync(out, { recursive: true, force: true }); console.log(`${name} was not frozen: the page has errors, see above. Repair them and freeze again.`); process.exit(1); }
+console.log('Look at', path.join(out, 'front.png'), 'and', path.join(out, 'around.png'));

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Game VFX"
+  short_description: "Create game effects with reliable timing and cleanup"

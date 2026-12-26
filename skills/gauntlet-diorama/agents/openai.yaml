@@ -1,0 +1,6 @@
+interface:
+  display_name: "Gauntlet Diorama"
+  short_description: "Turn one image into an interactive 3D diorama"
+  default_prompt: "Use $gauntlet-diorama to turn the attached image into an interactive 3D diorama."
+policy:
+  allow_implicit_invocation: false

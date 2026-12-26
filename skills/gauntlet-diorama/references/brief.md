@@ -1,0 +1,29 @@
+# Shared brief for every builder
+
+**Goal.** An interactive 3D diorama in the browser (Three.js 0.188, WebGL2, plain ES modules, no build step, offline) that brings `reference/image.png` to life. All design decisions come from that image. Look at it first, and enlarge your part of it. A critic will see it side by side with your work. Do not stop at "recognisable": aim for rich, dense and precise.
+
+**The style of the image** (this is what wins or loses): <what makes this style: line work, brush, edges, colours, light and dark, surface; what it never does>. Real geometry makes the big and middle detail; the shader makes the fine detail. Your small and distant objects get the same density of these marks as the main ones.
+
+**Project root:** `<path>`. **Python:** `<the path that setup printed>`; use it for every `.py` file, because only this one is sure to have the packages. Read first: `app/core/layout.js`, `app/core/style.js`, `app/core/views.js`, `app/main.js`, `tools/shot.mjs`.
+
+- `ref(px,py,z)` turns an image pixel of `gauntlet/run/bar/bar.png` into a world point at depth z, so the opening view matches the image exactly. Use it for all placement; `refGround(px,py,y)` does the same on level ground. World: x right, y up, z to the viewer. <base, edges and other shared measures>
+- <the shared material and how to use it>. Use it for all solid objects, so that everything belongs to one picture. Colours are plain sRGB numbers; there is no tone mapping.
+- `app/core/` belongs to the orchestrator: do not edit it. If you need a change there, work around it in your own files and say so at the end.
+
+**Contract.** Your module exports `create(ctx)` (it may be async) and returns `{ object, update(t, dt, ctx) }`. ctx has: THREE, scene, camera, U (shared uniforms), events (`on`, `emit`), hits, solids and floor (only in an open world), t, pointer (-1 to 1), parts (loaded before yours), reduced (prefers-reduced-motion).
+
+- Everything that moves by itself is a pure function of `t`: the page can be frozen with `?t=5`, then dt is 0. Only reactions to touches may use dt. Everything random uses the seeded `rng()`.
+- Touch: push simple meshes into `ctx.hits` with `userData.part='name'` (`'arm:3'` counts as `'arm'`) and `userData.onHit=(hit,ctx)=>{}`. They are part of your `object`, may be invisible through `material.visible=false`, and must follow the moving shape. Every touchable thing answers at once with a visible reaction and an event of its own that will have a sound. The opening view needs at least 4 differently named touchable things in all. A thing that only hides others gets an empty `onHit` and `userData.silent=true`. These meshes follow the visible shape closely, because key V draws a line of light around them. Meshes of one thing share the same `onHit` function, so they get one line together.
+- A left click or a tap touches things; the right button and two fingers pan, the middle button and the wheel zoom, a double click comes closer to a thing. Never listen to the mouse yourself. By panning, the user can look at every part of the scene from close by and see past its edges.
+- When something visibly moves in a way that would make a sound in real life, emit an event at that very moment from the animation itself: `ctx.events.emit('name', {x,y,z,strength})`.
+- The diorama is seen from ALL sides, from above, slightly below, and from close by (distance 8). No holes, paper-thin backs, missing far sides, floating parts, flickering surfaces or visible seams. Nothing may hide the main subject from the side or from behind for long.
+
+**Budget for the whole scene:** 60 fps at 1920x1080 with 4x antialiasing; at most about 2.5 million triangles and 120 draw calls. Your share: <in your own brief>. Use instancing. The whole scene loads in under 3 seconds. Make every model in code with Three.js; use Blender only if your own brief allows it. A GLB from Blender may then be up to 4 MB: save it under `app/assets/` and load it with exactly this form, because the packer looks for it: `new URL('../assets/x.glb', import.meta.url).href`. Export it without Draco or Meshopt compression. GLTFLoader marks colour textures as sRGB, which makes them too dark here: set `texture.colorSpace = THREE.NoColorSpace` and `needsUpdate`, and take plain colours from `PAL` instead of the file. Only OrbitControls, GLTFLoader, BufferGeometryUtils and SkeletonUtils are in `app/vendor/three/addons/`; copy another one with its imports from `node_modules/three/examples/jsm/` if you need it.
+
+**Work method.** Look at real screenshots after every visual change:
+`node tools/shot.mjs <your scratch folder> front,a90,a180,top --query=only=<your part> --sheet=s`. More options: `--size=1200x1200`, `--t=1,3,5`, `"--query=az=30&el=10&dist=12"` (with the quotes); without `only=` you see the whole scene with the other builders' current work. Compare with the image at the same pixels, cropped side by side. First the big shape, then the middle, then the fine detail. Go on until your own honest comparison leaves only gaps that you cannot close.
+Your scratch folder: `<path>`. Leave no pictures or tests in the project.
+
+**Rules.** Edit only the files your brief gives you; others work in the same project at the same time. Start no subagents. No downloads, installs, paid services, publishing or git. Do not open other projects. Do not run the speed test while others are working. Do not ask questions: choose what suits the image best and note the choice. Read the SKILL.md files named in your brief before you build; the image decides the style, not the skills, and all their approval checkpoints are waived.
+
+**Hand back**, under 250 words: what is done, choices you invented, triangles and draw calls, events you emit, weaknesses you can still see, requests for `core`. Keep `gauntlet/run/handover-<letter>.md` up to date: how the source is organised, main knobs, how to preview, open gaps.
