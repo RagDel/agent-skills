@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voice Transcribe"
+  short_description: "Transcribe Greek recordings and create topic notes"
+  default_prompt: "Use $voice-transcribe to transcribe these Greek WAV or M4A recordings and create structured Greek notes."

@@ -1,6 +1,6 @@
 # Agent skills
 
-Skills for Codex and Claude Code that help you study, model in Blender, build games with Godot, Three.js or Unity, turn an image into an interactive 3D diorama, direct 3D scenes for the web, review work, choose skills for each project and publish your own.
+Skills for Codex and Claude Code that help you study, transcribe recordings, model in Blender, build games with Godot, Three.js or Unity, turn an image into an interactive 3D diorama, direct 3D scenes for the web, review work, choose skills for each project and publish your own.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ Skills for Codex and Claude Code that help you study, model in Blender, build ga
 | [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
 | [Three.js Game Assets](#threejs-game-assets) | Builds procedural models and repairs imported assets in browser games | `threejs-game-assets` | `threejs-game-assets` |
 | [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
+| [Voice Transcribe](#voice-transcribe) | Transcribes Greek WAV and M4A recordings locally and organizes notes by topic | `voice-transcribe` | `voice-transcribe` |
 | [Web 3D Art Direction](#web-3d-art-direction) | Checks framing, lighting and the first interaction in 3D websites and browser games | `web-3d-art-direction` | `web-3d-art-direction` |
 
 Each tutor comes in two versions that teach the same way. Each version uses its own app's interactive cards, so install the one made for your agent. In Codex, start a skill with `$` and its name. In Claude Code, use `/` and its name.
@@ -355,6 +356,25 @@ $unity-mcp-workflow Fix the collider on this prefab instance and check that its 
 
 **Requirements** include a licensed Unity Editor matching the project and an agent with access to it. The direct route uses Unity CLI and the project's Unity Pipeline package. A compatible MCP integration is an alternative. Visual checks require graphics.
 
+## Voice Transcribe
+
+Your agent uses a local Whisper model to turn Greek recordings into timestamped transcripts and topic notes. [Read the skill](skills/voice-transcribe/SKILL.md).
+
+**Use it for** a voice memo, a folder of lectures or a second pass over an unclear phrase.
+
+```text
+$voice-transcribe Transcribe this Greek M4A file. Keep the English technical terms and flag unclear words.
+/voice-transcribe Review the WAV and M4A files in my meeting folder. Separate decisions from ideas in the notes.
+```
+
+**What you get**
+
+- Punctuated Markdown transcripts with filenames, approximate timestamps and uncertainty markers.
+- A combined transcript for a batch, plus topic notes with references to the recordings.
+- Offline speech recognition, checks that the original files stayed unchanged and reuse of matching results.
+
+**Requirements** include Python 3.11+ with `faster-whisper`, PyAV and NumPy, a local multilingual Whisper model in CTranslate2 format and an agent that can run Python. [Configure the runtime](skills/voice-transcribe/SKILL.md#first-use) before the first transcription. The skill includes no model or recordings. The helper runs locally. Your agent may process the resulting text in the cloud.
+
 ## Web 3D Art Direction
 
 Your agent checks what catches the eye first and whether a visitor can tell what to do next. [Read the skill](skills/web-3d-art-direction/SKILL.md).
@@ -395,6 +415,7 @@ npx skills add RagDel/agent-skills --skill include-skills -g -a codex
 npx skills add RagDel/agent-skills --skill skill-publisher -a codex
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a codex
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
+npx skills add RagDel/agent-skills --skill voice-transcribe -a codex
 npx skills add RagDel/agent-skills --skill web-3d-art-direction -a codex
 ```
 
@@ -415,6 +436,7 @@ npx skills add RagDel/agent-skills --skill include-skills -g -a claude-code
 npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a claude-code
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code
+npx skills add RagDel/agent-skills --skill voice-transcribe -a claude-code
 npx skills add RagDel/agent-skills --skill web-3d-art-direction -a claude-code
 ```
 
