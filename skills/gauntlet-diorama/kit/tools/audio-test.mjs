@@ -32,7 +32,8 @@ const b = await launch(['--autoplay-policy=user-gesture-required']);
   say('single sounds begin at once and end in silence', !lead.late.length && lead.edge < 0.02, lead);
 
   await p.mouse.click(470, 1000); await p.waitForFunction((n) => { const x = window.__diorama.ctx.parts.sound.state(); return x.context === 'running' && x.loops.length === n && x.loops.every((l) => l.playing); }, N, { timeout: 30000 }).catch(() => {});
-  q = await st(); say('sound runs after the click, every loop plays', q.context === 'running' && q.loops.length === N && q.loops.every((l) => l.playing), q.loops); await wait(7000);
+  q = await st(); say('sound runs after the click, every loop plays', q.context === 'running' && q.loops.length === N && q.loops.every((l) => l.playing), q.loops);
+  if (both) { say('the SFX start at half of the music', Math.abs(q.soundsLevel - q.musicLevel / 2) < .01, [q.musicLevel, q.soundsLevel]); await volume(p, 'sounds', 70); } await wait(7000); // from here on the mix as it was made
   const rec = await p.evaluate((t) => window.__T.record(t), seconds); say('loudness in normal playback (-24 to -20 LUFS)', rec.out.lufs >= -24.5 && rec.out.lufs <= -19.5, rec); if (both) say('music at least 6 dB behind the background', rec.sounds.lufs - rec.music.lufs >= 6, +(rec.sounds.lufs - rec.music.lufs).toFixed(1)); say('peak below -1 dB', rec.out.peak < -1, rec.out.peak);
 
   // A real click on each thing: it must answer with an event of its own at once, and that event must sound.

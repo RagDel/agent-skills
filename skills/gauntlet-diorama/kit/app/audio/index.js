@@ -5,8 +5,10 @@ import { BANK, FILES } from './bank.js';
 import { BEDS, CUES, MAX_VOICES, nextGap, semitones } from './cues.js';
 import { RATE, FLOOR, NORMAL, createMixer, limiterBoost, lin, loud } from './mixer.js';
 const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+/** Where the sliders stand on the first visit: the SFX at half of the music. */
+const START = { music: NORMAL, sounds: 'music' in FILES ? NORMAL / 2 : NORMAL };
 /** Remembers the two sliders: [position now, position to come back to after switching off]. */
-const memory = { get(k) { try { const v = JSON.parse(localStorage.getItem('__SLUG__.' + k)); if (v?.length === 2 && v.every((x) => x >= 0 && x <= 1)) return v; } catch { /* private window */ } return [NORMAL, NORMAL]; }, set(k, v) { try { localStorage.setItem('__SLUG__.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
+const memory = { get(k) { try { const v = JSON.parse(localStorage.getItem('__SLUG__.' + k)); if (v?.length === 2 && v.every((x) => x >= 0 && x <= 1)) return v; } catch { /* private window */ } return [START[k], START[k]]; }, set(k, v) { try { localStorage.setItem('__SLUG__.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
 
 export function create(ctx) {
   const S = { music: 0, sounds: 0, started: false, frames: 0, boost: 1, error: null };
@@ -63,10 +65,10 @@ export function create(ctx) {
 
   /** kind: 'music' or 'sounds'. pos: 0 (silent) to 1. */
   function setLevel(kind, pos, seconds) {
-    S[kind] = Math.min(1, Math.max(0, +pos || 0)); saved[kind] = [S[kind], S[kind] || saved[kind][1] || NORMAL]; memory.set(kind, saved[kind]); if (mix) mix.turn(mix[kind], loud(S[kind]), seconds);
+    S[kind] = Math.min(1, Math.max(0, +pos || 0)); saved[kind] = [S[kind], S[kind] || saved[kind][1] || START[kind]]; memory.set(kind, saved[kind]); if (mix) mix.turn(mix[kind], loud(S[kind]), seconds);
     if (kind === 'sounds' && !S.sounds) voices.forEach((o) => o.src.stop(ac.currentTime + 0.4)); changed();
   }
-  const turn = (kind, on) => setLevel(kind, on ? saved[kind][1] || NORMAL : 0, on ? 0.6 : 0.35);
+  const turn = (kind, on) => setLevel(kind, on ? saved[kind][1] || START[kind] : 0, on ? 0.6 : 0.35);
 
   if (!ctx.frozen) {
     ctx.events.on('touch', () => { touched = performance.now(); });

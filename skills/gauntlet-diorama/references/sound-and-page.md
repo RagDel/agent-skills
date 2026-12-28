@@ -10,7 +10,7 @@ All of it is made with code, by you. Only if your brief names `earshot.md`, read
 - **Events:** search the app for `events.emit(`. Give every event that would make a sound in real life one, triggered by that event alone. At least 3 takes for repeated sounds, small changes of pitch and level, few at the same time. What a touch sets off always sounds. List the other events you leave silent, and why.
 - **Music:** your choice, original, from the mood of this image: its own instruments, scale, tempo and form, at least 90 seconds, real phrases, seamless. It stays at least 6 dB behind the background. If no music fits better, leave `music.py` out and say why; the page then hides that button.
 - **Levels:** about -24 to -20 LUFS in normal playback, peak below -1 dB. The mixer has a limiter; do not lean on it.
-- Sound starts with the first click, tap or key, pauses with the hidden tab, and never delays the first picture. Keep `state()`, `meter()`, `has`, `inside`, `setLevel`, `setMusic`, `setSounds` and `awake`: the page and the tests use them. The levels above hold with both sliders at their normal 70 %; the peak limit also holds with both at the top.
+- Sound starts with the first click, tap or key, pauses with the hidden tab, and never delays the first picture. Keep `state()`, `meter()`, `has`, `inside`, `setLevel`, `setMusic`, `setSounds` and `awake`: the page and the tests use them. The levels above hold with both sliders at 70 %, although the SFX start at 35 % on the first visit, half of the music; the peak limit also holds with both at the top.
 - Audio files together stay under 6 MB.
 
 Test: `node tools/audio-test.mjs chrome`, then `msedge`. Nobody can listen, so say what was measured and what the user must judge.

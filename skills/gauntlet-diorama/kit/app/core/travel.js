@@ -68,7 +68,7 @@ export function createTravel(ctx, controls) {
     /** Keys and thumb pads: -1 to 1 each. */
     fly(ahead, side, rise = 0, turn = 0) { Object.assign(keys, { ahead, side, rise, turn }); if (ahead || side || rise || turn) { left = 0; flight = null; held = null; } },
     /** Flies to the thing under the pointer, or to s, and keeps it in the middle, so the left button then turns around it. */
-    visit(s = under(.012)) { if (!s) return; stop(); const far = s.visit ?? s.r * 4.4; v.copy(camera.position).sub(s.at).normalize(); if (ctx.floor && v.y < .12) v.y = .12; if (Math.abs(v.y) > .8) v.y *= .4; v.normalize(); flight = { s, k: 0, from: camera.position.clone(), look: controls.target.clone(), to: v.clone().multiplyScalar(far), time: ctx.reduced ? .01 : 1.5 + .35 * Math.log2(1 + camera.position.distanceTo(s.at) / 8) }; ctx.events.emit('travel', { x: s.at.x, y: s.at.y, z: s.at.z, strength: .7 }); },
+    visit(s = under(.012)) { if (!s) return false; stop(); const far = s.visit ?? s.r * 4.4; v.copy(camera.position).sub(s.at).normalize(); if (ctx.floor && v.y < .12) v.y = .12; if (Math.abs(v.y) > .8) v.y *= .4; v.normalize(); flight = { s, k: 0, from: camera.position.clone(), look: controls.target.clone(), to: v.clone().multiplyScalar(far), time: ctx.reduced ? .01 : 1.5 + .35 * Math.log2(1 + camera.position.distanceTo(s.at) / 8) }; ctx.events.emit('travel', { x: s.at.x, y: s.at.y, z: s.at.z, strength: .7 }); return true; },
     update(dt) {
       // after a flight the camera travels along with the thing, until it is moved away from it
       if (held) { v.copy(held.at).sub(was); was.copy(held.at); camera.position.add(v); controls.target.add(v); if (camera.position.distanceTo(held.at) > 3 * (held.visit ?? held.r * 4.4)) held = null; }
