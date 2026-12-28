@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CAM, FOV, IMG, LIMITS, LOOK, TARGET, WORLD } from './core/layout.js';
 import { createApproach } from './core/approach.js';
 import { createFilm } from './core/film.js';
+import { createPace } from './core/pace.js';
 import { createPicker } from './core/pick.js';
 import { createTravel } from './core/travel.js';
 import { U } from './core/style.js';
@@ -26,10 +27,12 @@ const ctx = { THREE, scene, camera, renderer, U, events, hits: [], solids: [], f
 // Left button turns, right button pans, wheel and middle button zoom; one finger turns, two fingers zoom and pan.
 if (WORLD) canvas.addEventListener('wheel', (e) => { e.preventDefault(); e.stopImmediatePropagation(); film?.stop(); place(e); travel.wheel(e.deltaY * (e.deltaMode === 1 ? 33 : 1)); }, { capture: true, passive: false }); // before the controls get it
 const controls = new OrbitControls(camera, canvas), WHEEL_ZOOM = 1, DRAG_ZOOM = 5; let room = LIMITS.roam, film = null;
-Object.assign(controls, { enableDamping: frozen === null, dampingFactor: 0.07, enablePan: true, zoomSpeed: WHEEL_ZOOM, minDistance: LIMITS.near, maxDistance: LIMITS.far, minPolarAngle: LIMITS.up, maxPolarAngle: LIMITS.down, zoomToCursor: true, rotateSpeed: 0.7 });
+Object.assign(controls, { enableDamping: frozen === null, enablePan: true, zoomSpeed: WHEEL_ZOOM, minDistance: LIMITS.near, maxDistance: LIMITS.far, minPolarAngle: LIMITS.up, maxPolarAngle: LIMITS.down, zoomToCursor: true, rotateSpeed: 0.7 });
 const picker = ctx.picker = createPicker(ctx), travel = WORLD ? createTravel(ctx, controls) : null, approach = WORLD ? null : createApproach(ctx, controls);
+/** What is left of a mouse swing must not move the view on. */
+const calm = () => { controls._sphericalDelta?.set(0, 0, 0); controls._panOffset?.set(0, 0, 0); };
 export function setView(name = 'front') {
-  film?.stop(); travel?.stop(); approach?.stop(); Object.assign(controls, { minDistance: LIMITS.near, maxDistance: LIMITS.far, minPolarAngle: LIMITS.up, maxPolarAngle: LIMITS.down });
+  film?.stop(); travel?.stop(); approach?.stop(); calm(); Object.assign(controls, { minDistance: LIMITS.near, maxDistance: LIMITS.far, minPolarAngle: LIMITS.up, maxPolarAngle: LIMITS.down });
   const v = VIEWS[name];
   if (v) { const [az, el, d, at] = v, a = az * Math.PI / 180, e = el * Math.PI / 180; controls.target.set(...(at ?? TARGET.toArray())); camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d).add(controls.target); }
   else { controls.target.copy(TARGET); camera.position.set(0, CAM.y, CAM.z); }
@@ -39,12 +42,13 @@ export function setView(name = 'front') {
 const widen = () => { if (!WORLD) room = LIMITS.roam.map((r, i) => Math.max(r, Math.abs(controls.target.getComponent(i) - TARGET.getComponent(i)))); };
 /** Gives the camera back to the user exactly as it stands. If it is outside the normal limits, they reach this far until the next way back, so nothing jumps. */
 function handBack() {
-  controls._sphericalDelta?.set(0, 0, 0); controls._panOffset?.set(0, 0, 0); if (WORLD) return travel.take();
+  calm(); if (WORLD) return travel.take();
   const d = Math.min(LIMITS.far, Math.max(LIMITS.near, camera.position.distanceTo(film.look))), f = camera.getWorldDirection(new THREE.Vector3()), tilt = Math.acos(Math.min(1, Math.max(-1, -f.y))); controls.target.copy(camera.position).addScaledVector(f, d); controls.minPolarAngle = Math.min(LIMITS.up, tilt); controls.maxPolarAngle = Math.max(LIMITS.down, tilt); widen();
 }
 /** Ends a pan at its limit: camera and target go back together, so the view stops and does not turn. */
 function keepInside() { for (let i = 0; i < 3; i++) { const v = controls.target.getComponent(i), m = TARGET.getComponent(i), d = Math.min(m + room[i], Math.max(m - room[i], v)) - v; if (d) { controls.target.setComponent(i, v + d); camera.position.setComponent(i, camera.position.getComponent(i) + d); } } }
 let quality = num('dpr', Math.min(Math.max(devicePixelRatio || 1, 1.5), 2)) , W = 0, H = 0; // fine lines need more samples than a plain screen has
+const full = quality, pace = ctx.pace = createPace(q.has('dpr') || frozen !== null, (k) => { const v = Math.min(full, Math.max(Math.min(1, full), quality * k)); if (v === quality) return false; quality = v; resize(); return true; }, () => quality === full);
 function resize() {
   W = innerWidth; H = innerHeight; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); post.setSize(Math.round(W * quality), Math.round(H * quality));
   camera.aspect = W / H; const need = IMG.w / IMG.h; camera.fov = camera.aspect >= need ? FOV : 2 * Math.atan(Math.tan(FOV * Math.PI / 360) * need / camera.aspect) * 180 / Math.PI; camera.updateProjectionMatrix();
@@ -82,15 +86,13 @@ for (const [name, load] of PARTS) {
   if (q.has('skip') && q.get('skip').split(',').includes(name)) continue;
   try { const part = await (await load()).create(ctx); if (!part) continue; ctx.parts[name] = part; if (part.object) scene.add(part.object); if (part.update) updates.push(part); } catch (e) { console.error(name, e); state.errors.push(name + ': ' + e.message); }
 }
-let last = 0, acc = 0, cnt = 0;
+let last = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000 || 0, 0.05); last = now;
+  requestAnimationFrame(frame); if (!pace.due(now)) return; const dt = Math.min((now - last) / 1000 || 0, 0.05); last = now;
   if (frozen === null) ctx.t += dt; const step = frozen === null ? dt : 0;
-  U.uTime.value = ctx.t; if (film?.on) film.update(dt); else { approach?.update(dt); controls.update(); if (WORLD) travel.update(dt); else keepInside(); }
+  U.uTime.value = ctx.t; if (film?.on) film.update(dt); else { approach?.update(dt); controls.dampingFactor = 1 - .93 ** (dt * 60); /* the same at every frame rate */ controls.update(); if (WORLD) travel.update(dt); else keepInside(); }
   for (const p of updates) p.update(ctx.t, step, ctx); if (film?.on) film.show(film.time); else travel?.clear(); // after the things have moved, so the film stays exactly beside them
   renderer.info.reset(); post.render(scene); state.frames++;
-  // A slow device gets a lower resolution rather than a jerky picture.
-  const ms = now - (frame.p ?? now); if (frozen === null && !q.has('dpr') && document.visibilityState === 'visible' && state.frames > 90 && ms < 250) { acc += ms; cnt++; if (acc > 2500) { const mean = acc / cnt; acc = cnt = 0; if (mean > 18.5 && quality > 0.75) { quality = Math.max(0.75, quality * 0.82); resize(); } } } frame.p = now;
 }
 // Shaders are prepared while the loading picture is still up; otherwise the first frame stands still for two seconds.
 for (const p of updates) p.update(ctx.t, 0, ctx);

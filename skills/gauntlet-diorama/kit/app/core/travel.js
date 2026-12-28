@@ -38,7 +38,7 @@ export function createTravel(ctx, controls) {
   }
   const stop = () => { left = 0; flight = null; held = null; };
   /** Free way from the camera to the closest thing, so that flying is slow beside a small thing and fast in empty space. */
-  function room() { let n = Math.min(WORLD * .23, over(camera.position)); for (const s of solids) { v.copy(camera.position).sub(s.at); n = Math.min(n, v.length() - (s.axes ? size(s, v) : least(s))); } return Math.max(0, n); }
+  function room() { let n = Math.min(WORLD * .23, over(camera.position) + WORLD * .023); /* low over the ground is not slow */ for (const s of solids) { v.copy(camera.position).sub(s.at); n = Math.min(n, v.length() - (s.axes ? size(s, v) : least(s))); } return Math.max(0, n); }
   /** Distance for the point looked at (the one the left button turns around): the thing in the middle of the picture, or not too far ahead. */
   function anchor(max) {
     camera.getWorldDirection(fwd); let d = Math.min(max, camera.position.distanceTo(controls.target)), best = Infinity;
@@ -46,15 +46,17 @@ export function createTravel(ctx, controls) {
     if (best < max) d = best; while (d > .3 && w.copy(camera.position).addScaledVector(fwd, d).length() > EDGE - .5) d *= .8; return Math.max(.3, d);
   }
   /** Pushes the camera out of everything solid, smoothly, along the line from the middle of the thing. A thing in which the film ended is excused until the camera has left it. */
-  function keepOut() {
+  function pushOut() {
     let moved = false; for (const s of solids) {
       v.copy(camera.position).sub(s.at); const d = v.length(); if (d < 1e-5) v.set(0, 0, 1e-3); let push = 0;
       if (s.axes) { const l = unit(s, w.copy(v)).length(); if (l < 1) push = 1 / Math.max(l, 1e-3); }
       else { let min = least(s); if (s.ring && d < s.ring.outer * 1.05) min += (s.ring.outer * 1.05 - min) * (1 - smooth(.05, .42, Math.abs(v.dot(s.ring.axis)) / Math.max(d, 1e-5))); if (d < min) push = min / Math.max(v.length(), 1e-5); }
       if (!push) excused.delete(s); else if (!excused.has(s)) { camera.position.copy(s.at).addScaledVector(v, push); moved = true; }
     }
-    const h = over(camera.position); if (h >= 0) excused.delete('floor'); else if (!excused.has('floor')) { camera.position.y -= h; moved = true; } return moved;
+    const h = over(camera.position); if (h >= 0) excused.delete('floor'); else if (!excused.has('floor')) { camera.position.y -= h; controls.target.y -= h; /* or the view would turn */ moved = true; } return moved;
   }
+  /** Between things that stand close together, one push can lead into the next thing. */
+  function keepOut() { let n = 0; while (n < 5 && pushOut()) n++; return n > 0; }
   return { under, stop,
     /** After the things have moved: none of them may fly through the camera. */
     clear() { if (keepOut()) camera.updateMatrixWorld(); },
@@ -83,6 +85,6 @@ export function createTravel(ctx, controls) {
       }
       if (flying) { flying = false; controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(fwd), anchor(FAR)); }
       if (controls.target.length() > EDGE) { v.copy(controls.target).setLength(EDGE).sub(controls.target); controls.target.add(v); camera.position.add(v); }
-      camera.position.clampLength(0, WORLD); keepOut(); camera.lookAt(controls.target); camera.updateMatrixWorld();
+      if (camera.position.length() > WORLD) { v.copy(camera.position).setLength(WORLD).sub(camera.position); camera.position.add(v); controls.target.add(v); } keepOut(); camera.lookAt(controls.target); camera.updateMatrixWorld();
     } };
 }

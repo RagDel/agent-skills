@@ -8,8 +8,8 @@ export const channel = words.find((w) => ['chrome', 'msedge'].includes(w)) ?? EN
 export const launch = (extra = [], ch = channel) => chromium.launch({ channel: ch, headless: true, args: [...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', ...extra] });
 export const serve = async (root = APP) => { const s = await start(0, root); return { url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() }; };
 export const ready = (p, frames = 5) => p.waitForFunction((n) => window.__diorama?.ready && window.__diorama.frames > n, frames, { timeout: 90000 });
-/** Sets a volume through the page itself: opens the slider of 'music' or 'sounds' if it is hidden, and moves it (0 to 100). */
-export const volume = async (p, id, v) => { if (await p.locator(`#${id}-level`).isHidden()) await p.click('#' + id); await p.locator(`#${id}-level`).fill(String(v)); };
+/** Sets a volume through the page itself: opens the slider of 'music' or 'sounds' with the mouse, and moves it (0 to 100). */
+export const volume = async (p, id, v) => { await p.hover('#' + id); await p.locator(`#${id}-level`).fill(String(v)); };
 let fails = 0; export const check = (name, ok, info = '') => { if (!ok) fails++; console.log(ok ? 'ok  ' : 'FAIL', channel, name, typeof info === 'string' ? info : JSON.stringify(info)); return ok; };
 export const done = (note = '') => { console.log(channel, fails ? `${fails} FAILED` : 'ALL PASSED', note); process.exit(fails ? 1 : 0); };
 /** Runs in the page: one screen point for every touchable part that can be seen now, nearest to the middle of its visible area. */

@@ -1,8 +1,8 @@
 // Only for an open world: every thing can be reached by double click; the camera never enters a thing, never goes below the ground and never leaves the world. Usage: node tools/travel-test.mjs [chrome|msedge] [--root=app]
 import { check, done, launch, ready, serve } from './env.mjs';
-// Four pages work at the same time.
+// Eight pages work at the same time, in one browser: it is the arithmetic of the camera that is tested, and that is the same in all.
 const s = await serve(), b = await launch(), errs = [], open = async () => { const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(s.url + '?dpr=0.5&skip=sound'); await ready(p); return p; };
-const pages = await Promise.all([open(), open(), open(), open()]), { names, world } = await pages[0].evaluate(() => ({ names: window.__diorama.ctx.solids.map((s, i) => s.name + ':' + i), world: window.__diorama.world }));
+const pages = await Promise.all(Array.from({ length: 8 }, open)), { names, world } = await pages[0].evaluate(() => ({ names: window.__diorama.ctx.solids.map((s, i) => s.name + ':' + i), world: window.__diorama.world }));
 check('this is an open world (WORLD in layout.js)', world > 0, String(world)); if (!check('things are in ctx.solids', names.length > 0, names.join(' '))) { await b.close(); s.close(); done(); }
 /** How deep the camera is inside a solid or the ground (0 = outside), and its distance from the middle. */
 const state = (p) => p.evaluate(() => { const D = window.__diorama, c = D.camera.position; let deep = 0, who = ''; for (const s of D.ctx.solids) { const v = c.clone().sub(s.at); let k; if (s.axes) { if (s.quat) v.applyQuaternion(s.quat.clone().invert()); k = 1 - Math.hypot(v.x / s.axes[0], v.y / s.axes[1], v.z / s.axes[2]); } else k = 1 - v.length() / Math.min(s.r, s.keep ?? 1e9); if (k > deep) { deep = k; who = s.name; } } const f = D.ctx.floor; if (f && c.y < f(c.x, c.z)) { deep = 1; who = 'ground'; } return { deep, who, out: c.length() }; });

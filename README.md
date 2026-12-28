@@ -161,18 +161,20 @@ Attach the image to the same message. The agent then asks one question, and any 
 
 | Word | What it adds |
 | --- | --- |
-| `quick` | One round with the critic for each criterion instead of up to three |
+| `quick` | One repair after the critics instead of up to two, so it is faster |
 | `drive` | A second file that opens in the preview of Google Drive |
 | `world` | An open world to fly through, instead of a diorama seen from outside |
 | `cinematic` | A camera flight through the finished scene |
+| `no earshot` | All sound is made in code, even if you have the program earshot (see below) |
 | `go` | Starts at once, without the question |
 
 **What you get**
 
 - One HTML file that works offline, and a desktop shortcut with its own logo.
 - Things that move and react to a click, with sounds and music made for the image.
-- Controls for mouse, keyboard and touch screens.
+- Controls for mouse, keyboard and touch screens. If a device is too slow, the picture gets less sharp first, then runs at 30 frames per second, and recovers by itself.
 - An honest report on what the critics preferred, what is weak and what nobody has tested. The agent cannot hear, so you judge the sound.
+- A run report in the folder `Run reports`, beside the project: time and tokens for each step, and what the agent would improve in this skill. To measure this, a script reads the record of that session on your computer. The report stays on your computer.
 
 **Requirements**
 
@@ -192,8 +194,11 @@ It has only been run on Windows, in Claude Code. The instructions cover Codex to
 | [Gauntlet Loop](#gauntlet-loop) | The rounds of building and judging | A copy inside this skill is used |
 | [Three.js Game Assets](#threejs-game-assets), [Web 3D Art Direction](#web-3d-art-direction), [Game VFX](#game-vfx), [Game Sound Effects](#game-sound-effects) | Advice for the builders | They work without that advice |
 | [logo-design](https://github.com/kaankiziltug/logo-design-skill), by another author | The logo | The agent designs one by itself |
+| [earshot](https://github.com/Leonxlnx/earshot), a program by another author with its own skill | Sounds of real things, used by default if you have it | All sound is made in code |
 | `frontend-design`, an official Claude plugin | The buttons and the page | The agent designs them by itself |
 | [Blender Asset Workflow](#blender-asset-workflow), [3D Character Modeler](#3d-character-modeler) | A realistic person or animal as the main figure, if you have Blender | Every model is made in code |
+
+In Claude Code you can also give the builders their own agent, which costs less: copy [gauntlet-builder.md](skills/gauntlet-diorama/references/gauntlet-builder.md) to `~/.claude/agents/` and start a new session. Without it, general helpers do the same work.
 
 To install it with the skills from this repository that it uses most, for Claude Code or, with `-a codex`, for Codex:
 

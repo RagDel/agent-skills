@@ -1,6 +1,6 @@
-// Owner: page. Key V: for five seconds a line of light runs around everything that answers a click. Its two colours are --mark and --mark-core in page.css: they must stand out from this scene.
+// Owner: page. Key V: as long as it is held, a line of light runs around everything that answers a click. Its two colours are --mark and --mark-core in page.css: they must stand out from this scene.
 import * as THREE from 'three';
-const TIME = 5, IN = .35, OUT = .7;
+const IN = .18, OUT = .22;
 /** Outline of a cloud of points on the screen (convex hull). */
 function hull(p) {
   p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = (q) => { const h = []; for (const a of q) { while (h.length > 1) { const [x, y] = h[h.length - 1], [u, w] = h[h.length - 2]; if ((x - u) * (a[1] - w) - (y - w) * (a[0] - u) <= 0) h.pop(); else break; } h.push(a); } h.pop(); return h; };
@@ -8,7 +8,7 @@ function hull(p) {
 }
 export function createHighlight(ctx) {
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), { camera, picker } = ctx, p = new THREE.Vector3(), q = new THREE.Vector2(), m4 = new THREE.Matrix4(); cv.id = 'marks'; cv.setAttribute('aria-hidden', 'true'); document.getElementById('scene').after(cv);
-  let age = -1, turn = 0, groups = [], glow = '', core = ''; const W = () => innerWidth, H = () => innerHeight;
+  let age = -1, level = 0, held = false, turn = 0, groups = [], glow = '', core = ''; const W = () => innerWidth, H = () => innerHeight;
   /** Meshes with the same reaction are one thing. */
   function collect() { const by = new Map(); for (const o of ctx.hits) { const u = o.userData; if (!u.onHit || u.silent) continue; if (!by.has(u.onHit)) by.set(u.onHit, { part: u.part, all: [], seen: false }); by.get(u.onHit).all.push(o); } groups = [...by.values()]; }
   function outline(t) {
@@ -36,12 +36,13 @@ export function createHighlight(ctx) {
     g.globalAlpha = 1;
   }
   return { get on() { return age >= 0; }, names: () => (age >= 0 ? groups.filter((t) => t.seen).map((t) => t.part) : []),
-    show() { const css = getComputedStyle(document.documentElement); glow = css.getPropertyValue('--mark').trim() || '#8fe9ff'; core = css.getPropertyValue('--mark-core').trim() || '#fff'; if (age < 0) { collect(); turn = 0; age = 0; } else age = Math.min(age, IN); cv.style.display = 'block'; },
+    show() { const css = getComputedStyle(document.documentElement); glow = css.getPropertyValue('--mark').trim() || '#8fe9ff'; core = css.getPropertyValue('--mark-core').trim() || '#fff'; held = true; if (age < 0) { collect(); turn = 0; age = level = 0; } cv.style.display = 'block'; },
+    hide() { held = false; },
     update(dt) {
-      if (age < 0) return; const first = age === 0; age += dt; if (age >= TIME) { age = -1; groups = []; cv.style.display = 'none'; return; }
+      if (age < 0) return; const first = age === 0; age += dt; level = Math.min(1, level + (held ? dt / IN : -dt / OUT)); if (level <= 0) { age = -1; groups = []; cv.style.display = 'none'; return; }
       camera.updateMatrixWorld(); picker.look(); for (const t of groups) outline(t);
       // which ones are free is asked for all of them at the start, then for three in every frame
       if (first) for (const t of groups) t.seen = open(t); else for (let i = 0; i < 3; i++) { const t = groups[turn++ % groups.length]; t.seen = open(t); }
-      const k = Math.min(1, age / IN) * Math.min(1, (TIME - age) / OUT); draw(ctx.reduced ? 1 : k * (.86 + .14 * Math.cos(age * 5)));
+      draw(ctx.reduced ? 1 : level * (.86 + .14 * Math.cos(age * 5)));
     } };
 }
