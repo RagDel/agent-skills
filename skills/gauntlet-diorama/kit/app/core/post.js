@@ -12,7 +12,8 @@ export function createPost(renderer, camera) {
   const bright = mat(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float cut; void main(){ vec3 c=vec3(0.0); for(int i=0;i<4;i++){ vec3 s=min(texture2D(t,vUv+px*vec2(i<2?-0.5:0.5,(i==0||i==2)?-0.5:0.5)).rgb,vec3(4.0)); c+=max(s-cut,0.0); } gl_FragColor=vec4(c*0.25,1.0); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, cut: { value: 1 } });
   const blur = mat(`varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c=texture2D(t,vUv).rgb*0.227; c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*0.316; c+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*0.0702; gl_FragColor=vec4(c,1.0); }`, { t: { value: null }, d: { value: new THREE.Vector2() } });
   const comp = mat(`varying vec2 vUv; uniform sampler2D t,dp,b0,b1,b2,b3; uniform vec2 px; uniform float nr,fr,ink,glow,vig;
-   float z(vec2 u){ float d=texture2D(dp,u).x*2.0-1.0; return 2.0*nr*fr/(fr+nr-d*(fr-nr)); }
+   // Always read in the middle of a pixel: on the border between two, rounding draws stray lines.
+   float z(vec2 u){ vec2 n=vec2(textureSize(dp,0)); float d=texture2D(dp,(floor(u*n+0.01)+0.5)/n).x*2.0-1.0; return 2.0*nr*fr/(fr+nr-d*(fr-nr)); }
    // The contour lies on the far side of a depth jump, so thin strands keep their light and the gap behind them turns dark.
    float jump(vec2 u){ float m=z(u); vec2 o=px; float n=min(min(z(u+vec2(o.x,0)),z(u-vec2(o.x,0))),min(z(u+vec2(0,o.y)),z(u-vec2(0,o.y)))); return smoothstep(0.18,0.9,m-n)*(1.0-smoothstep(55.0,80.0,m)); }
    void main(){ vec3 c=texture2D(t,vUv).rgb; vec2 h=px*0.5; if(ink>0.0){ float k=(jump(vUv+vec2(h.x,h.y))+jump(vUv+vec2(-h.x,h.y))+jump(vUv+vec2(h.x,-h.y))+jump(vUv-h))*0.25*ink; c*=1.0-0.8*k; }

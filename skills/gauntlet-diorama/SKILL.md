@@ -90,6 +90,7 @@ The kit runs already but is empty and neutral on purpose. In this order:
 Copy `<this-skill>/references/brief.md` to `gauntlet/run/briefs/common.md`, fill in every `<...>`, and give each builder that file plus a short one of its own: its piece, files, events, triangle share, and the SKILL.md paths it must read.
 
 - Main figure: threejs-game-assets. Only under the Blender exception, also blender-asset-workflow and 3d-character-modeler, at the paths that setup printed; if setup says that Blender is MISSING, build it in code. Say in each builder's own brief whether it may use Blender.
+  If the figure has hands, also `references/hands-and-articulation.md` beside 3d-character-modeler's SKILL.md. When the builder is done, add one view of each hand, each foot and the face to `app/core/views.js`, so close that it fills the picture, with these words in the names: `freeze.mjs` shows them enlarged on a sheet of their own.
 - Surroundings: threejs-game-assets, web-3d-art-direction, game-vfx.
 - Sound and page, started last, when the events exist: `<this-skill>/references/sound-and-page.md`, game-sound-effects, and a skill for web page design if you have one.
   If setup's EARSHOT line says yes: `<this-skill>/references/earshot.md` instead of game-sound-effects, with the command and the SKILL.md path that setup printed; do not read that SKILL.md yourself. If it is MISSING, also say so when you show the pieces.
@@ -105,7 +106,7 @@ Make it before round 1. Follow logo-design's fast track without its checkpoint, 
 One builder pass costs more than all critics of a run: collect before you send. Round 1 starts with the first version of all visual pieces; the last round waits for sound and page. In every round:
 
 1. `node tools/freeze.mjs r1` (one to three minutes) copies the revision and takes pictures of all that a visitor can see and click. Look at all of them.
-2. **Direct tests:** `node tools/test-all.mjs fps motion page audio --root=gauntlet/run/revisions/r1/app`, as far as the parts exist, in the background. A failure that a busy PC can cause, such as speed or timing, counts only if it returns when that test runs alone, with nothing else using the graphics card. Real errors always count.
+2. **Direct tests:** `node tools/test-all.mjs fps motion page audio --root=gauntlet/run/revisions/r1/app`, as far as the parts exist, with `world` also `travel`, in the background. A failure that a busy PC can cause, such as speed or timing, counts only if it returns when that test runs alone, with nothing else using the graphics card. Real errors always count.
 3. **Critics:** `python tools/packet.py V1 r1` builds a packet and prints the two paths for the critic. For the second critic after our win, add the packet's name to swap the labels. Use the Python that setup printed.
 4. **Fault-finder:** one more fresh critic gets the request that `freeze.mjs` prints, with its blanks filled in and nothing added.
 5. **One list per builder:** the critics' gaps, failed tests, faults that a visitor would notice, and what you see yourself; what two rounds name comes first. Check each fault in its picture before you pass it on.
@@ -143,6 +144,7 @@ Then the final message, short and in U's language:
 
 - The mode that asks less is auto mode.
 - Use the agent type `gauntlet-builder` for the builders if you have it: it costs less.
+- **Repairs after a round go to a new builder**, not to the same one as gauntlet-loop says: after five minutes of waiting, a builder reads its whole memory in again, up to a third of all tokens of a run. So as soon as a builder hands back, read its handover: could a stranger go on from it and see why everything is as it is? If not, let it complete the handover at once. The new builder gets the same briefs, the handover, its list and the pictures of the faults. It reads the handover and the source first, changes nothing that has a reason there without a better one, and brings the handover up to date. Begin its name with "Repair", so that the run report counts it right.
 - The image's file usually stands in the message as `[Image: source: <path>]`. Without a path, leave `--image` out: setup then takes the last picture of this session.
 - The skill for web page design is frontend-design, a Claude plugin. Load it once with the Skill tool, which shows its path, and give that path to the builder.
 

@@ -18,7 +18,7 @@ const frozen = q.has('t') ? num('t', 0) : null;
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('t') });
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(LOOK.background); renderer.info.autoReset = false;
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, LIMITS.clip, LIMITS.depth), post = createPost(renderer, camera);
+const scene = new THREE.Scene(), camera = Object.assign(new THREE.PerspectiveCamera(FOV, 1, LIMITS.clip, LIMITS.depth), { zoom: num('zoom', 1) }), post = createPost(renderer, camera);
 const bus = new Map();
 const events = { on(n, f) { (bus.get(n) ?? bus.set(n, new Set()).get(n)).add(f); return () => bus.get(n).delete(f); }, emit(n, d = {}) { log.push([n, +ctx.t.toFixed(3)]); if (log.length > 400) log.shift(); bus.get(n)?.forEach((f) => f(d)); } };
 const log = [];
@@ -40,7 +40,7 @@ export function setView(name = 'front') {
   if (q.has('az') && name === (q.get('view') ?? 'front')) { if (q.has('at')) controls.target.set(...q.get('at').split(',').map(Number)); const a = num('az', 0) * Math.PI / 180, e = num('el', 5) * Math.PI / 180; camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(num('dist', 34)).add(controls.target); }
   widen(); controls.update();
 }
-const widen = () => { if (!WORLD) room = LIMITS.roam.map((r, i) => Math.max(r, Math.abs(controls.target.getComponent(i) - TARGET.getComponent(i)))); };
+const widen = (from = LIMITS.roam, at = controls.target) => { if (!WORLD) room = from.map((r, i) => Math.max(r, Math.abs(at.getComponent(i) - TARGET.getComponent(i)))); };
 /** Gives the camera back to the user exactly as it stands. If it is outside the normal limits, they reach this far until the next way back, so nothing jumps. */
 function handBack() {
   calm(); if (WORLD) return travel.take();
@@ -67,7 +67,7 @@ const aim = (e) => { if (!film?.on && e.pointerType === 'mouse' && !e.buttons) c
 canvas.addEventListener('pointerdown', (e) => { down = e.button === 0 && e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId } : null; controls.zoomSpeed = e.button === 1 ? DRAG_ZOOM : WHEEL_ZOOM; canvas.dataset.cursor = ['turn', 'zoom', 'pan'][e.button] ?? 'idle'; place(e); });
 canvas.addEventListener('pointerdown', (e) => { place(e); travel?.press(e); }, { capture: true }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => travel?.release(e), { capture: true });
 /** Twice on a thing: the camera goes to it. false: there is nothing. */
-const visit = () => { if (WORLD) return travel.visit(travel.under(finger ? .03 : .012)); const h = pick(); if (!h || h.object.userData.silent) return false; approach.visit(h); return true; };
+const visit = () => { if (WORLD) return travel.visit(travel.under(finger ? .03 : .012)); const h = pick(); if (!h || h.object.userData.silent) return false; widen(room, approach.visit(h)); return true; };
 canvas.addEventListener('dblclick', (e) => { place(e); if (ended === -1 && !finger) visit(); });
 canvas.addEventListener('wheel', () => { controls.zoomSpeed = WHEEL_ZOOM; }, { capture: true, passive: true });
 canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // no automatic scrolling

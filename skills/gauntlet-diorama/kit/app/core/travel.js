@@ -2,8 +2,8 @@
 // keys and thumb pads fly, and the camera can neither enter a thing, nor go below the ground, nor leave the world.
 import * as THREE from 'three';
 import { LIMITS, WORLD } from './layout.js';
-/** How far from the middle the point looked at may be, and where flying ends. */
-const EDGE = WORLD * .92, FAR = LIMITS.far;
+/** How far from the middle the point looked at may be, and where flying ends. REACH: things up to here can be visited by double click. */
+const EDGE = WORLD * .92, REACH = WORLD * 1.06, FAR = LIMITS.far;
 /**
  * ctx.solids holds one entry per thing the camera must not enter and can fly to: { name, at: Vector3 (world centre; a moving thing keeps this very vector up to date), r: visible radius (of a long thing: half its length),
  *  keep: radius the camera stays out of (default 1.14 r + 0.1), ring: { axis: Vector3, outer } for a thing with a flat disk around it: near its plane the camera stays outside `outer`,
@@ -12,7 +12,7 @@ const EDGE = WORLD * .92, FAR = LIMITS.far;
  */
 export function createTravel(ctx, controls) {
   const { camera, solids, pointer } = ctx, ray = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), fwd = new THREE.Vector3(), q = new THREE.Quaternion();
-  let left = 0, flight = null, held = null; const was = new THREE.Vector3(), excused = new Set();
+  let left = 0, flight = null, held = null, rim = EDGE; const was = new THREE.Vector3(), excused = new Set();
   // Flying: ahead, to the side, up and down (up is always up in the world), and turning on the spot, as long as a key or pad is held. pace: present speed on each axis.
   const keys = { ahead: 0, side: 0, rise: 0, turn: 0 }, pace = { ahead: 0, side: 0, rise: 0, turn: 0 }, UP = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3(); let flying = false, aimAt = 0; const touches = new Set(), smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const least = (s) => s.keep ?? s.r * 1.14 + .1, over = (p) => (ctx.floor ? p.y - ctx.floor(p.x, p.z) - LIMITS.over : Infinity);
@@ -56,8 +56,10 @@ export function createTravel(ctx, controls) {
     const h = over(camera.position); if (h >= 0) excused.delete('floor'); else if (!excused.has('floor')) { camera.position.y -= h; controls.target.y -= h; /* or the view would turn */ moved = true; } return moved;
   }
   /** Between things that stand close together, one push can lead into the next thing. */
-  function keepOut() { let n = 0; while (n < 5 && pushOut()) n++; return n > 0; }
-  return { under, stop,
+  function keepOut() { let n = 0; while (n < 16 && pushOut()) n++; return n > 0; }
+  return { under, stop, reach: REACH,
+    /** Is it still on the way to a thing? */
+    get busy() { return !!flight; },
     /** After the things have moved: none of them may fly through the camera. */
     clear() { if (keepOut()) camera.updateMatrixWorld(); },
     /** After the film: go on from exactly here. */
@@ -84,7 +86,8 @@ export function createTravel(ctx, controls) {
         controls.target.copy(camera.position).addScaledVector(fwd, aimAt); flying = true; camera.updateMatrixWorld(); return;
       }
       if (flying) { flying = false; controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(fwd), anchor(FAR)); }
-      if (controls.target.length() > EDGE) { v.copy(controls.target).setLength(EDGE).sub(controls.target); controls.target.add(v); camera.position.add(v); }
+      rim = flight || held ? REACH : Math.max(EDGE, Math.min(rim, controls.target.length())); // back from a thing at the edge without a jump
+      if (controls.target.length() > rim) { v.copy(controls.target).setLength(rim).sub(controls.target); controls.target.add(v); camera.position.add(v); }
       if (camera.position.length() > WORLD) { v.copy(camera.position).setLength(WORLD).sub(camera.position); camera.position.add(v); controls.target.add(v); } keepOut(); camera.lookAt(controls.target); camera.updateMatrixWorld();
     } };
 }

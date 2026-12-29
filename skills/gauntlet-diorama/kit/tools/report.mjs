@@ -24,14 +24,14 @@ async function codex(f, name) {
     let u; try { u = JSON.parse(l).payload.info?.total_token_usage; } catch { } if (!u) continue; const now = [u.total_tokens - u.cached_input_tokens, u.cached_input_tokens]; if (now[0] + now[1] > last[0] + last[1]) a.use.set(t, [t, now[0] - last[0], now[1] - last[1]]); last = now;
   } return a;
 }
-const main = [], helpers = [], isCritic = (n) => !/build/i.test(n) && /critic|fault|judge|verdict|old or new/i.test(n);
+const main = [], helpers = [], isCritic = (n) => !/build|repair/i.test(n) && /critic|fault|judge|verdict|old or new/i.test(n);
 const base = path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(HOME, '.claude'), 'projects'), sessions = path.join(process.env.CODEX_HOME ?? path.join(HOME, '.codex'), 'sessions');
 for (const id of ids) for (const d of list(base)) {
   const f = path.join(base, d.name, id + '.jsonl'), sub = path.join(base, d.name, id, 'subagents'); if (fs.existsSync(f)) main.push(await claude(f, 'main'));
   for (const s of list(sub)) if (s.name.endsWith('.jsonl')) { const m = JSON.parse(read(path.join(sub, s.name.replace('.jsonl', '.meta.json'))) || '{}'), n = m.description ?? s.name; helpers.push(await claude(path.join(sub, s.name), n, m.agentType === 'gauntlet-critic' || isCritic(n))); }
 }
 if (!main.length) {
-  const logs = []; for (const e of fs.existsSync(sessions) ? fs.readdirSync(sessions, { recursive: true }) : []) { const f = path.join(sessions, e); if (!e.endsWith('.jsonl') || fs.statSync(f).mtimeMs < from) continue; for await (const l of lines(f)) { try { const p = JSON.parse(l).payload; logs.push({ f, id: p.id, cwd: p.cwd, by: p.source?.subagent?.thread_spawn, t: fs.statSync(f).mtimeMs }); } catch { } break; } }
+  const logs = []; for (const e of fs.existsSync(sessions) ? fs.readdirSync(sessions, { recursive: true }) : []) { const f = path.join(sessions, e); if (!e.endsWith('.jsonl') || (!ids.some((id) => e.includes(id)) && fs.statSync(f).mtimeMs < from - 864e5)) continue; /* Windows shows the old time of a file that is still open */ for await (const l of lines(f)) { try { const p = JSON.parse(l).payload; logs.push({ f, id: p.id, cwd: p.cwd, by: p.source?.subagent?.thread_spawn, t: fs.statSync(f).mtimeMs }); } catch { } break; } }
   // Without an id: the session that worked last in the folder that holds this project.
   if (!ids.length) { const m = logs.filter((l) => !l.by && l.cwd && path.resolve(l.cwd) === path.dirname(ROOT)).sort((a, b) => b.t - a.t)[0]; if (m) ids.push(m.id); }
   for (const l of logs) if (ids.includes(l.id)) main.push(await codex(l.f, 'main')); else if (ids.includes(l.by?.parent_thread_id)) { const n = path.posix.basename(l.by.agent_path ?? l.by.agent_nickname ?? 'helper').replaceAll('_', ' '); helpers.push({ ...await codex(l.f, n), critic: isCritic(n) }); }
@@ -50,7 +50,7 @@ const jobs = helpers.flatMap((h) => { const at = h.at.filter(within(from, until)
 const first = jobs.find((j) => !j.h.critic)?.t ?? until, last = Math.max(first, ...jobs.map((j) => j.end)), froze = list(path.join(ROOT, 'gauntlet/run/revisions')).filter((d) => /^r\d+$/.test(d.name)).map((d) => fs.statSync(path.join(ROOT, 'gauntlet/run/revisions', d.name)).birthtimeMs).filter((t) => t <= until), rounds = {}, builders = {}, stage = (t) => froze.filter((x) => x < t).length;
 for (const [what, a, b] of [['Main agent: plan and frame', from, first - 1], ['Main agent: beside the helpers', first, last], ['Main agent: after the last helper', last + 1, until]]) { const m = work(main, a, b), u = sum(main, a, b); row(what, min(a - from), min(m), u); add('Main agent', m, u); }
 for (const j of jobs) {
-  const n = j.h.critic || j.i ? stage(j.t) : 0, r = j.h.critic ? (rounds[n] ??= { n: 0, t: j.t, m: 0, u: [0, 0] }) : (builders[j.h.name + (n ? `: repairs after r${n}` : '')] ??= { t: j.t, m: 0, u: [0, 0] }); r.n++; r.m += j.m; r.u = [r.u[0] + j.u[0], r.u[1] + j.u[1]]; add(j.h.critic ? 'Critics' : n ? 'Repairs after a round' : 'Building', j.m, j.u);
+  const n = j.h.critic || j.i || /repair/i.test(j.h.name) ? stage(j.t) : 0, r = j.h.critic ? (rounds[n] ??= { n: 0, t: j.t, m: 0, u: [0, 0] }) : (builders[j.h.name + (n ? `: repairs after r${n}` : '')] ??= { t: j.t, m: 0, u: [0, 0] }); r.n++; r.m += j.m; r.u = [r.u[0] + j.u[0], r.u[1] + j.u[1]]; add(j.h.critic ? 'Critics' : n ? 'Repairs after a round' : 'Building', j.m, j.u);
 }
 for (const [what, r] of [...Object.entries(builders), ...Object.entries(rounds).map(([n, r]) => [`Critics ${+n ? 'on r' + n : 'before r1'}: ${r.n}`, r])]) row(what, min(r.t - from), min(r.m), r.u);
 const total = sum(all, from, until), tests = read(path.join(ROOT, 'gauntlet/run/tests/times.txt')).trim(), measured = `Measured ${day}, until ${iso}. ${known}Skill version ${run.skill ?? 'unknown'}. Keywords: ${['quick', 'world', 'cinematic', 'drive'].filter((k) => ENV[k]).join(', ') || 'none'}. Earshot: ${run.earshot ?? 'unknown'}. Frozen revisions: ${froze.length}. App: ${main[0]?.app ?? 'unknown'}.

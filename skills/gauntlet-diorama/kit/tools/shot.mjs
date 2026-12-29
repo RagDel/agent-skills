@@ -1,4 +1,4 @@
-// Screenshots. Usage: node tools/shot.mjs <out folder> <views, comma separated> [--t=5] [--size=WxH, default the image's size] [--query=only=body | "--query=az=30&el=10&dist=12&at=x,y,z"] [--root=app] [--sheet=name] [--cell=460] [chrome|msedge]
+// Screenshots. Usage: node tools/shot.mjs <out folder> <views, comma separated> [--t=5] [--size=WxH, default the image's size] [--query=only=body | "--query=az=30&el=10&dist=12&at=x,y,z&zoom=3"] [--root=app] [--sheet=name] [--cell=460] [chrome|msedge]
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { ENV, ROOT, launch, opt, ready, serve, words } from './env.mjs';
 const [out, views = 'front'] = words.filter((w) => !['chrome', 'msedge'].includes(w)); fs.mkdirSync(out, { recursive: true });
 const s = await serve(), [w, h] = (opt.size ?? ENV.size.join('x')).split('x').map(Number), b = await launch();
