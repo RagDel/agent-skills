@@ -1,6 +1,6 @@
 # Agent skills
 
-Skills for Codex and Claude Code that help you study, transcribe recordings, model in Blender, build games with Godot, Three.js or Unity, turn an image into an interactive 3D diorama, direct 3D scenes for the web, review work, choose skills for each project and publish your own.
+Skills for Codex and Claude Code that help you study, transcribe recordings, name games and products, model in Blender, build games with Godot, Three.js or Unity, turn an image into an interactive 3D diorama, direct 3D scenes for the web, review work, choose skills for each project and publish your own.
 
 | Skill | What it does | Codex | Claude Code |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Skills for Codex and Claude Code that help you study, transcribe recordings, mod
 | [Godot Gameplay Workflow](#godot-gameplay-workflow) | Integrates imported scenes, gameplay animation and navigation in Godot | `godot-gameplay-workflow` | `godot-gameplay-workflow` |
 | [HTML Reviewer](#html-reviewer) | Presents work on a local page where you compare, approve and leave notes | `html-reviewer` | `html-reviewer` |
 | [Include Skills](#include-skills) | Shows your switched-off skills and turns chosen ones on for one project | `include-skills` | `include-skills` |
+| [Master Namer](#master-namer) | Develops and compares names for games, characters, places, products and businesses | `master-namer` | `master-namer` |
 | [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
 | [Three.js Game Assets](#threejs-game-assets) | Builds procedural models and repairs imported assets in browser games | `threejs-game-assets` | `threejs-game-assets` |
 | [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
@@ -301,6 +302,26 @@ $include-skills
   enabled = false
   ```
 
+## Master Namer
+
+Your agent develops names and compares them where people will use them, from a spoken recommendation to a game menu. [Read the skill](skills/master-namer/SKILL.md).
+
+**Use it for** a quick brainstorm, a shortlist with a recommendation or a review of names you already have.
+
+```text
+$master-namer Give me three titles for a puzzle game about a lighthouse that guides ships through time. Keep the ending secret.
+/master-namer Review only. Compare Fixwell and Brass Finch for a repair shop. Most customers hear the name over the phone.
+```
+
+**What you get**
+
+- Different ideas for the same brief, with a reason to choose one and the strongest case for another.
+- Checks for repeated ideas, similar spellings, possible nicknames and confusion with nearby names.
+- A record of earlier suggestions and rejections for ongoing projects with writable files.
+- A distinction between what the wording shows and what would take real audience testing.
+
+**Requirements** include a brief or names to review. The skill includes research summaries and works without a separate research library. The optional scripts use Python 3.9+ and its standard library. The agent can check names by hand and track suggestions in the conversation. A second agent can offer independent ideas when available. Live searches need web access and cannot establish trademark clearance.
+
 ## Skill Publisher
 
 Your agent prepares a skill that works on your computer, so that other people can install and use it. [Read the skill](skills/skill-publisher/SKILL.md).
@@ -417,6 +438,7 @@ npx skills add RagDel/agent-skills --skill gauntlet-loop -a codex
 npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a codex
 npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 npx skills add RagDel/agent-skills --skill include-skills -g -a codex
+npx skills add RagDel/agent-skills --skill master-namer -a codex
 npx skills add RagDel/agent-skills --skill skill-publisher -a codex
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a codex
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
@@ -438,6 +460,7 @@ npx skills add RagDel/agent-skills --skill gauntlet-loop -a claude-code
 npx skills add RagDel/agent-skills --skill godot-gameplay-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
 npx skills add RagDel/agent-skills --skill include-skills -g -a claude-code
+npx skills add RagDel/agent-skills --skill master-namer -a claude-code
 npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a claude-code
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code

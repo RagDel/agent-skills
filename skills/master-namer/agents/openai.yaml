@@ -1,0 +1,4 @@
+interface:
+  display_name: "Master Namer"
+  short_description: "Create distinctive names and compare them in context"
+  default_prompt: "Use $master-namer to develop a shortlist for my brief and explain the strongest choice and its trade-offs."
