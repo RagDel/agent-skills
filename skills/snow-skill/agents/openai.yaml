@@ -1,0 +1,4 @@
+interface:
+  display_name: "Snow"
+  short_description: "Build and troubleshoot snow in real-time scenes"
+  default_prompt: "Use $snow-skill to make the snow in my scene feel deep and soft, and check that glints stay on the surface as the camera moves."

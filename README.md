@@ -17,6 +17,7 @@ Skills for Codex and Claude Code that help you study, transcribe recordings, nam
 | [Include Skills](#include-skills) | Shows your switched-off skills and turns chosen ones on for one project | `include-skills` | `include-skills` |
 | [Master Namer](#master-namer) | Develops and compares names for games, characters, places, products and businesses | `master-namer` | `master-namer` |
 | [Skill Publisher](#skill-publisher) | Checks your own skills and publishes them to your GitHub repository | `skill-publisher` | `skill-publisher` |
+| [Snow](#snow) | Builds and troubleshoots snow cover, tracks, glints and windblown powder | `snow-skill` | `snow-skill` |
 | [Three.js Game Assets](#threejs-game-assets) | Builds procedural models and repairs imported assets in browser games | `threejs-game-assets` | `threejs-game-assets` |
 | [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
 | [Voice Transcribe](#voice-transcribe) | Transcribes Greek WAV and M4A recordings locally and organizes notes by topic | `voice-transcribe` | `voice-transcribe` |
@@ -344,6 +345,26 @@ $skill-publisher Upload my meeting-notes skill to my skills repository.
 
 **Requirements:** Git and a GitHub account. The checks run as a script with Python 3.8+; without it, the agent checks by reading the files. The same version works for Codex and Claude Code.
 
+## Snow
+
+Your agent helps you build snow in a game or diorama and identify which layer to change when a shot looks wrong. [Read the skill](skills/snow-skill/SKILL.md).
+
+**Use it for** a flat-looking mountainside, footprints that fill with fresh snow or sparkles that slide when the camera moves.
+
+```text
+$snow-skill Make the rolling ball leave a trench in the powder. Break the trail whenever it jumps.
+/snow-skill The snow looks like rock in this clip. Which layer should I adjust first?
+```
+
+**What you get**
+
+- Checks for twelve layers of snow, from the color of open shade to windblown streaks near the ground.
+- A JavaScript example for boot prints, continuous tracks and gradual refill, with tests.
+- A GLSL example for glints that stay attached to the surface as the camera moves.
+- A guide to the [interactive snow demo by @wobsobby](https://dxu.github.io/wobble-fx/snow/) with timestamps for the accompanying video.
+
+**Requirements** include a brief, image or clip for feedback, and access to the project and its renderer for edits and visual checks. The guidance works without the examples. The optional tests use Node.js 20+ and the glints example needs a GLSL ES 3.00 fragment shader or a port to your renderer.
+
 ## Three.js Game Assets
 
 Your agent can build an adjustable model in code or fix an imported asset in the project's existing renderer. [Read the skill](skills/threejs-game-assets/SKILL.md).
@@ -440,6 +461,7 @@ npx skills add RagDel/agent-skills --skill html-reviewer -a codex
 npx skills add RagDel/agent-skills --skill include-skills -g -a codex
 npx skills add RagDel/agent-skills --skill master-namer -a codex
 npx skills add RagDel/agent-skills --skill skill-publisher -a codex
+npx skills add RagDel/agent-skills --skill snow-skill -a codex
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a codex
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
 npx skills add RagDel/agent-skills --skill voice-transcribe -a codex
@@ -462,6 +484,7 @@ npx skills add RagDel/agent-skills --skill html-reviewer -a claude-code
 npx skills add RagDel/agent-skills --skill include-skills -g -a claude-code
 npx skills add RagDel/agent-skills --skill master-namer -a claude-code
 npx skills add RagDel/agent-skills --skill skill-publisher -a claude-code
+npx skills add RagDel/agent-skills --skill snow-skill -a claude-code
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a claude-code
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill voice-transcribe -a claude-code
