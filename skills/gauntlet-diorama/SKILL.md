@@ -80,7 +80,7 @@ Give every visual piece one blind question about its quality. Each blind questio
 The kit runs already but is empty and neutral on purpose. In this order:
 
 1. **Camera and simple shapes.** Set `PITCH` and `EYE` in `app/core/layout.js` so that horizon and viewpoint fit the image. `ref(px, py, z)` and `refGround(px, py, y)` turn an image pixel into a world point; place everything with them. Block out all big masses, compare `node tools/shot.mjs <folder> front` with the image side by side, and correct until they match. Decide what the diorama's edge and base look like, and what stands behind and beside the scene: an upright image fills only a third of a PC screen.
-2. **The style.** Measure the palette in the image and write the shared look in `app/core/style.js`: one material for every solid object that carries the image's light, line work, brush or surface character. Set `LOOK` (contours, glow, vignette) only as the image asks. Prove it on the hardest real object before any builder starts: outside the rounds, a fresh critic compares it with its part of the image. If the image wins, try one quite different method, such as lines traced from the image, and keep the better one.
+2. **The style.** Measure the palette in the image and write the shared look in `app/core/style.js`: one material for every solid object that carries the image's light, line work, brush or surface character. Set `LOOK` (contours, glow, vignette) only as the image asks. **Solid things stay sharp at every zoom and from every side**, even where the image blurs them: the visitor decides what to look at. So no blur by distance (soft focus, depth of field); show depth with haze, colour, light and overlap. Only a backdrop that nobody can come near may be soft. Check every effect that depends on distance or on the camera on the whole way in, not only from afar and from close by. Prove it on the hardest real object before any builder starts: outside the rounds, a fresh critic compares it with its part of the image. If the image wins, try one quite different method, such as lines traced from the image, and keep the better one.
 3. **Frame for the builders.** Give every piece its folder with a first `index.js` (your simple shapes) and its line in `app/parts.js`, which builders may not edit. Fix the names of the events each piece will emit.
 4. **Test data.** In `tools/checks.json`, name the `regions` that must move and the `crops` of each blind criterion, both as [left, top, right, bottom] from 0 to 1. The page test wants at least 4 different touchable things in the opening view: decide which.
 5. **Views.** Add close views of each piece to `app/core/views.js`.
@@ -119,7 +119,7 @@ With `cinematic`, make the camera flight now, after the last round.
 
 1. Remove the files that this diorama doesn't use. Keep `app/`, `tools/`, `node_modules/`, `package.json`, `package-lock.json`, `.venv/` if it is there, `serve.mjs`, `Start diorama.cmd`, `reference/`, `audio-src/`, `gauntlet/` and the `.ico`, which the shortcut needs.
 2. `node tools/test-all.mjs`, in the background, on the final state. It packs `<Name>.html` anew, with `drive` also `<Name> - Drive.html`, and runs every test. After any later change, run it again.
-3. `node tools/shortcut.mjs` puts the shortcut with the logo on the desktop. It never replaces one that belongs to something else.
+3. `node tools/shortcut.mjs` puts the shortcut with the logo into the folder `Diorama Shortcuts` on the desktop, or on the desktop itself if there is no such folder, and prints where. It never replaces one that belongs to something else.
 4. Open the shortcut's target once and check that it runs. Start `Start diorama.cmd` once, or `node serve.mjs` where that file doesn't run, and check that it answers; then stop only what you started.
 5. Close the ledger and stop all helpers.
 6. `node tools/report.mjs` measures the run and names a file with four questions, for whoever improves this skill: answer each there in one honest line. After a change that U asks for later, add it: `node tools/report.mjs --later="<U's wish in a few words>"`.
@@ -128,7 +128,7 @@ Then the final message, short and in U's language:
 
 > **<Name> is finished.**
 >
-> **Open it:** a link to `<Name>.html`, or the shortcut "<Name>" on your desktop
+> **Open it:** a link to `<Name>.html`, or the shortcut "<Name>" <where shortcut.mjs put it>
 > **Full path:** `<absolute path>`
 > **For another PC:** copy only that HTML file. It needs no internet.
 > **For Google Drive** (only with `drive`): upload `<Name> - Drive.html` (also a link) and click it there.

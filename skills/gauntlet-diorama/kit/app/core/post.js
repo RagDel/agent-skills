@@ -1,4 +1,4 @@
-// Owner: O. Scene -> optional ink contours from depth, glow and vignette. The amounts are in LOOK (layout.js); add the image's own effects here.
+// Owner: O. Scene -> optional ink contours from depth, glow and vignette. The amounts are in LOOK (layout.js); add the image's own effects here, but no blur by distance: solid things stay sharp at every zoom.
 import * as THREE from 'three';
 import { LOOK } from './layout.js';
 const V = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }';

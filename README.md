@@ -171,7 +171,7 @@ Attach the image to the same message. The agent then asks one question, and any 
 
 **What you get**
 
-- One HTML file that works offline, and a desktop shortcut with its own logo.
+- One HTML file that works offline, and a desktop shortcut with its own logo. If your desktop has a folder `Diorama Shortcuts`, the shortcut goes in there.
 - Things that move and react to a click, with sounds and music made for the image.
 - Controls for mouse, keyboard and touch screens. If a device is too slow, the picture gets less sharp first, then runs at 30 frames per second, and recovers by itself.
 - An honest report on what the critics preferred, what is weak and what nobody has tested. The agent cannot hear, so you judge the sound.
