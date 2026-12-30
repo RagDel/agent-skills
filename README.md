@@ -21,6 +21,7 @@ Skills for Codex and Claude Code that help you study, transcribe recordings, nam
 | [Three.js Game Assets](#threejs-game-assets) | Builds procedural models and repairs imported assets in browser games | `threejs-game-assets` | `threejs-game-assets` |
 | [Unity Editor Workflow](#unity-editor-workflow) | Edits and verifies scenes, prefabs and imported assets through Unity CLI or MCP | `unity-mcp-workflow` | `unity-mcp-workflow` |
 | [Voice Transcribe](#voice-transcribe) | Transcribes Greek WAV and M4A recordings locally and organizes notes by topic | `voice-transcribe` | `voice-transcribe` |
+| [Water Shaders](#water-shaders) | Builds and tunes real-time water, from reflections and refraction to wakes and splashes | `water-skill` | `water-skill` |
 | [Web 3D Art Direction](#web-3d-art-direction) | Checks framing, lighting and the first interaction in 3D websites and browser games | `web-3d-art-direction` | `web-3d-art-direction` |
 
 Each tutor comes in two versions that teach the same way. Each version uses its own app's interactive cards, so install the one made for your agent. In Codex, start a skill with `$` and its name. In Claude Code, use `/` and its name.
@@ -422,6 +423,26 @@ $voice-transcribe Transcribe this Greek M4A file. Keep the English technical ter
 
 **Requirements** include Python 3.11+ with `faster-whisper`, PyAV and NumPy, a local multilingual Whisper model in CTranslate2 format and an agent that can run Python. [Configure the runtime](skills/voice-transcribe/SKILL.md#first-use) before the first transcription. The skill includes no model or recordings. The helper runs locally. Your agent may process the resulting text in the cloud.
 
+## Water Shaders
+
+Your agent checks how the water looks from above and near the waterline, then follows a ripple from impact until it settles. [Read the skill](skills/water-skill/SKILL.md).
+
+**Use it for** a pond that looks like tinted glass, a reflection that slips away from its object or a wake that vanishes when a boat stops.
+
+```text
+$water-skill Fix the reflection of this bridge in my Three.js scene. Keep the stones visible through the shallow water.
+/water-skill Review this clip. Why does the splash look like confetti when the ball lands?
+```
+
+**What you get**
+
+- Checks for depth, reflection, refraction, surface detail and patterns of light on the bed.
+- Guidance for connecting waves, floating objects, foam and spray, with a guide to [@wobsobby's interactive demo](https://dxu.github.io/wobble-fx/realistic-water/).
+- A JavaScript ripple field and a test that compares wake travel and decay at 30 and 90 frames per second.
+- GLSL functions for above-water views and a Three.js guide to rendering, debugging and measuring cost.
+
+**Requirements** include a brief, image or clip for feedback, and access to the project and renderer for edits and visual checks. The guidance works without the examples. The optional wake test uses Node.js 20+ with no extra packages. The optics example needs a GLSL shader or a port to your renderer.
+
 ## Web 3D Art Direction
 
 Your agent checks what catches the eye first and whether a visitor can tell what to do next. [Read the skill](skills/web-3d-art-direction/SKILL.md).
@@ -465,6 +486,7 @@ npx skills add RagDel/agent-skills --skill snow-skill -a codex
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a codex
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a codex
 npx skills add RagDel/agent-skills --skill voice-transcribe -a codex
+npx skills add RagDel/agent-skills --skill water-skill -a codex
 npx skills add RagDel/agent-skills --skill web-3d-art-direction -a codex
 ```
 
@@ -488,6 +510,7 @@ npx skills add RagDel/agent-skills --skill snow-skill -a claude-code
 npx skills add RagDel/agent-skills --skill threejs-game-assets -a claude-code
 npx skills add RagDel/agent-skills --skill unity-mcp-workflow -a claude-code
 npx skills add RagDel/agent-skills --skill voice-transcribe -a claude-code
+npx skills add RagDel/agent-skills --skill water-skill -a claude-code
 npx skills add RagDel/agent-skills --skill web-3d-art-direction -a claude-code
 ```
 

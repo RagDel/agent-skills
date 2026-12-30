@@ -1,0 +1,4 @@
+interface:
+  display_name: "Water Shaders"
+  short_description: "Build, tune and diagnose real-time water in games"
+  default_prompt: "Use $water-skill to inspect my water shader, fix the most visible issue, and verify it from above and near the waterline."
