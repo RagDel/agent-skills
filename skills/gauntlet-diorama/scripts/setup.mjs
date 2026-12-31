@@ -17,9 +17,9 @@ if (!image) {
 }
 if (!fs.existsSync(image)) stop('there is no file ' + image);
 
-// The place: a new folder in the current one. Not in the home folder itself, a program folder or the settings of an app.
+// The place: a new folder in the current one, or in its folder "Dioramas" if it has one. Not in the home folder itself, a program folder or the settings of an app.
 let into = path.resolve(opt.into ?? process.cwd()); const bad = [path.join(HOME, '.claude'), path.join(HOME, '.codex'), path.join(HOME, '.agents'), process.env.SystemRoot, process.env.ProgramFiles, process.env.APPDATA, process.env.LOCALAPPDATA].filter(Boolean);
-if (path.resolve(into) === path.resolve(HOME) || (bad.some((b) => isIn(into, b)) && !opt.into)) into = path.join(HOME, 'Dioramas'); let dir = path.join(into, name); for (let n = 2; fs.existsSync(dir); n++) dir = path.join(into, `${name} ${n}`);
+if (path.resolve(into) === path.resolve(HOME) || (bad.some((b) => isIn(into, b)) && !opt.into)) into = path.join(HOME, 'Dioramas'); else if (!opt.into && fs.existsSync(path.join(into, 'Dioramas'))) into = path.join(into, 'Dioramas'); let dir = path.join(into, name); for (let n = 2; fs.existsSync(dir); n++) dir = path.join(into, `${name} ${n}`);
 
 // Python with the three packages, or an own environment inside the project.
 const has = (py) => run(py[0], [...py.slice(1), '-c', 'import PIL, numpy, imageio_ffmpeg, sys; print(sys.executable)']), basic = [['python'], ['python3'], ['py', '-3']].find((c) => run(c[0], [...c.slice(1), '-c', 'import sys; assert sys.version_info >= (3, 9)']).status === 0); if (!basic) stop('Python 3 was not found. It is needed for pictures and sound.');

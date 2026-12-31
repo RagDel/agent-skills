@@ -51,7 +51,7 @@ A keyword counts where it stands as a switch, not inside a sentence such as "let
 1. **Look at the image** closely and name the diorama after its subject: 2 to 4 plain English words, such as "The Lantern Hermit". Not a file name, not "Diorama".
 2. **Make the project.** The message usually names the image's file.
    `node "<this-skill>/scripts/setup.mjs" --name="<Name>" --image="<path>"`, with `--quick`, `--drive`, `--world`, `--cinematic` and `--no-earshot` at the end for the keywords that are on.
-   Allow it 10 minutes. It makes a new folder in the current one, never touches an existing one, and prints the paths of the project, the skills, Python, Blender and the browsers. Look at `reference/image.png` to be sure that it is U's image.
+   Allow it 10 minutes. It makes a new folder in the current one, or in its `Dioramas` folder if there is one, never touches an existing one, and prints the paths of the project, the skills, Python, Blender and the browsers. Look at `reference/image.png` to be sure that it is U's image.
 3. **Read and follow** gauntlet-loop's SKILL.md; where the two differ, this file wins. You and the builders open skills, and the critic's text, by the paths that setup printed, never by starting them; switched-off skills work too. Go on without what is MISSING, install nothing, and pass on at the end where setup says to get it.
 
 Settings for the loop:
@@ -150,5 +150,5 @@ Then the final message, short and in U's language:
 
 ## When Codex runs this
 
-- The mode that asks less is in the permission menu of the app. The run writes only inside the new folder, to `Run reports` beside it and to the desktop, but setup needs the internet, and both setup and the tests start Chrome or Edge. If the sandbox blocks one of these, ask for permission for that command. "Neither Chrome nor Edge was found" can also mean that the sandbox blocked them: run setup again with permission.
+- The mode that asks less is in the permission menu of the app. The run writes only inside the new folder, to the folder `Run reports` and to the desktop, but setup needs the internet, and both setup and the tests start Chrome or Edge. If the sandbox blocks one of these, ask for permission for that command. "Neither Chrome nor Edge was found" can also mean that the sandbox blocked them: run setup again with permission.
 - The path of an attached image stands in the message. Always give it to setup with `--image`.

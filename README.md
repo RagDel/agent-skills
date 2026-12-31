@@ -177,12 +177,12 @@ Attach the image to the same message. The agent then asks one question, and any 
 - Things that move and react to a click, with sounds and music made for the image.
 - Controls for mouse, keyboard and touch screens. If a device is too slow, the picture gets less sharp first, then runs at 30 frames per second, and recovers by itself.
 - An honest report on what the critics preferred, what is weak and what nobody has tested. The agent cannot hear, so you judge the sound.
-- A run report in the folder `Run reports`, beside the project: time and tokens for each step, and what the agent would improve in this skill. To measure this, a script reads the record of that session on your computer. The report stays on your computer.
+- A run report in the folder `Run reports` beside the project, or in `Other/Run reports` next to `Dioramas` if you made that folder: time and tokens for each step, and what the agent would improve in this skill. To measure this, a script reads the record of that session on your computer. The report stays on your computer.
 
 **Requirements**
 
 - Node.js 20.12+ with npm, Python 3.9+, and Chrome or Edge.
-- Internet during setup. It installs Three.js and Playwright into the new project folder, and three Python packages if they are missing. That folder is made inside the current one, or in `Dioramas` in your home folder if the current one doesn't suit.
+- Internet during setup. It installs Three.js and Playwright into the new project folder, and three Python packages if they are missing. That folder is made inside the current one, or in its folder `Dioramas` if it has one. If the current one doesn't suit, it goes into `Dioramas` in your home folder.
 - In Claude Code, an image pasted without a file path is read from the record of that session on your computer.
 - An agent that can see images, run commands and start subagents.
 - A graphics card that can show the scene at 60 frames per second.

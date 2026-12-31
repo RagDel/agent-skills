@@ -1,9 +1,9 @@
-// Writes the run report, one page for whoever improves the skill: "Run reports/<Name>.md" beside the project folder. It stays on this PC.
+// Writes the run report, one page for whoever improves the skill: "Run reports/<Name>.md" beside the project folder, or in the folder "Other" next to "Dioramas" if the reports are there. It stays on this PC.
 // Time and tokens come from the session logs of Claude Code or Codex. Usage: node tools/report.mjs   once, when all is finished: measures, then prints what to answer
 //   node tools/report.mjs --later="<what U asked for>"   after a later change: adds one line. For old runs: --project= --session= --from= --until= --out=
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import readline from 'node:readline';
 const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.join('=') || true]; })), ROOT = path.resolve(opt.project ?? path.join(import.meta.dirname, '..')), read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
-const ENV = JSON.parse(read(path.join(ROOT, 'tools/env.json')) || '{}'), run = ENV.run ?? {}, HOME = os.homedir(), OUT = path.resolve(opt.out ?? path.join(ROOT, '../Run reports')), file = path.join(OUT, path.basename(ROOT) + '.md'), old = read(file);
+const ENV = JSON.parse(read(path.join(ROOT, 'tools/env.json')) || '{}'), run = ENV.run ?? {}, HOME = os.homedir(), OUT = path.resolve(opt.out ?? ['../Run reports', '../../Other/Run reports'].map((d) => path.join(ROOT, d)).find((d) => fs.existsSync(d)) ?? path.join(ROOT, '../Run reports')), file = path.join(OUT, path.basename(ROOT) + '.md'), old = read(file);
 const ids = [...new Set([opt.session ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.env.CODEX_THREAD_ID, !opt.session && run.session].filter(Boolean))], ms = (t) => new Date(t).getTime(), stamps = [...old.matchAll(/until (\d{4}-\d\d-\d\dT[\d:.]+Z)/g)];
 const until = opt.until ? ms(opt.until) : Date.now(), from = opt.later && stamps.length ? ms(stamps.at(-1)[1]) : ms(opt.from ?? run.at ?? fs.statSync(ROOT).birthtime);
 
@@ -33,7 +33,7 @@ for (const id of ids) for (const d of list(base)) {
 if (!main.length) {
   const logs = []; for (const e of fs.existsSync(sessions) ? fs.readdirSync(sessions, { recursive: true }) : []) { const f = path.join(sessions, e); if (!e.endsWith('.jsonl') || (!ids.some((id) => e.includes(id)) && fs.statSync(f).mtimeMs < from - 864e5)) continue; /* Windows shows the old time of a file that is still open */ for await (const l of lines(f)) { try { const p = JSON.parse(l).payload; logs.push({ f, id: p.id, cwd: p.cwd, by: p.source?.subagent?.thread_spawn, t: fs.statSync(f).mtimeMs }); } catch { } break; } }
   // Without an id: the session that worked last in the folder that holds this project.
-  if (!ids.length) { const m = logs.filter((l) => !l.by && l.cwd && path.resolve(l.cwd) === path.dirname(ROOT)).sort((a, b) => b.t - a.t)[0]; if (m) ids.push(m.id); }
+  if (!ids.length) { const m = logs.filter((l) => !l.by && l.cwd && [path.dirname(ROOT), ...(path.basename(path.dirname(ROOT)) === 'Dioramas' ? [path.join(ROOT, '../..')] : [])].includes(path.resolve(l.cwd))).sort((a, b) => b.t - a.t)[0]; if (m) ids.push(m.id); }
   for (const l of logs) if (ids.includes(l.id)) main.push(await codex(l.f, 'main')); else if (ids.includes(l.by?.parent_thread_id)) { const n = path.posix.basename(l.by.agent_path ?? l.by.agent_nickname ?? 'helper').replaceAll('_', ' '); helpers.push({ ...await codex(l.f, n), critic: isCritic(n) }); }
 }
 
